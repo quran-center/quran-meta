@@ -1,5 +1,5 @@
-import { generatePartBlocks } from "../src"
-import type { PartType } from "../src/lists/types"
+import { generatePartBlocks, getList, getListNormalised, getListOfRiwaya, getListsOfRiwaya } from "../src"
+import type { PartType, RiwayaData } from "../src/lists/types"
 import { partNames } from "../src/lists/types"
 import { HafsLists } from "../src/lists/HafsLists"
 import { QalunLists } from "../src/lists/QalunLists"
@@ -68,6 +68,10 @@ describe("getListOfRiwaya", () => {
     expect(res).toEqual(res2)
   })
 
+  it("returns null for a part the riwaya has no data for", () => {
+    expect(generatePartBlocks("thumunAlHizb", HafsLists)).toBeNull()
+  })
+
   // It("should return array in ascending order", () => {
   //   Const list = getListOfRiwaya()
   //   Const sorted = [...list].sort((a, b) => a - b)
@@ -86,4 +90,69 @@ describe("getListOfRiwaya", () => {
   //     Original.push(999)
   //     Expect(getList()).toEqual(copy)
   //   })
+})
+
+describe(getList, () => {
+  it("returns the raw boundary list", () => {
+    expect(getList("page", HafsLists)).toBe(HafsLists.PageList)
+    expect(getList("surah", HafsLists)).toBe(HafsLists.SurahList)
+    expect(getList("thumunAlHizb", QalunLists)).toBe(QalunLists.HizbEighthList)
+  })
+
+  it("throws for a part the riwaya has no data for", () => {
+    expect(() => getList("thumunAlHizb", HafsLists)).toThrow("List HizbEighthList not found in Hafs riwaya")
+    expect(() => getListNormalised("thumunAlHizb", HafsLists)).toThrow("List HizbEighthList not found in Hafs riwaya")
+  })
+})
+
+describe(getListNormalised, () => {
+  it.each(partNames)("gives the same blocks as generatePartBlocks for %s", (part) => {
+    expect(getListNormalised(part, QalunLists)).toEqual(generatePartBlocks(part, QalunLists))
+  })
+})
+
+/** Hafs data with some lists replaced by values of the wrong shape */
+const broken = (lists: object) => ({ ...HafsLists, ...lists }) as unknown as RiwayaData
+
+describe("malformed list data", () => {
+  it("rejects unknown part types", () => {
+    const verse = "verse" as PartType
+    expect(() => generatePartBlocks(verse, HafsLists)).toThrow("Invalid part type: verse")
+    expect(() => getList(verse, HafsLists)).toThrow("Invalid list name: verse")
+  })
+
+  it("rejects a list that is not an array", () => {
+    expect(() => generatePartBlocks("juz", broken({ JuzList: { length: 32 } }))).toThrow("Expected array for JuzList")
+  })
+
+  it("rejects a surah list without surah info tuples", () => {
+    expect(() => generatePartBlocks("surah", broken({ SurahList: HafsLists.JuzList }))).toThrow(
+      "Expected a surah list when formatting surah blocks"
+    )
+  })
+
+  it("rejects a boundary list with non-numeric entries", () => {
+    expect(() => getListNormalised("page", broken({ PageList: HafsLists.SurahList }))).toThrow(
+      "Expected an ayah-id list when formatting part blocks"
+    )
+  })
+})
+
+describe(getListOfRiwaya, () => {
+  it("returns one list, from Hafs by default", () => {
+    expect(getListOfRiwaya("PageList")).toBe(HafsLists.PageList)
+    expect(getListOfRiwaya("HizbEighthList", "Qalun")).toBe(QalunLists.HizbEighthList)
+  })
+
+  it("throws for a list the riwaya does not have", () => {
+    expect(() => getListOfRiwaya("HizbEighthList" as never, "Hafs")).toThrow(
+      "List HizbEighthList not found in Hafs riwaya"
+    )
+  })
+})
+
+describe(getListsOfRiwaya, () => {
+  it("throws for an unknown riwaya", () => {
+    expect(() => getListsOfRiwaya("Kisai" as never)).toThrow("Unknown riwaya: Kisai")
+  })
 })

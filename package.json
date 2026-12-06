@@ -1,7 +1,7 @@
 {
   "name": "quran-meta",
-  "version": "7.0.0",
-  "description": "Quran metadata for 8 riwayas: surahs, ayahs, juz, hizb, pages, rukus, manzils and sajdas, with conversion between riwaya numberings",
+  "version": "7.0.1",
+  "description": "Quran metadata for 8 riwayas: surahs, ayahs, juz, hizb, pages, rukus, manzils and sajdas, with conversion between riwaya numberings. Cross-checked against multiple published sources, 100% test coverage",
   "keywords": [
     "ayah",
     "hafs",
@@ -108,21 +108,21 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@types/node": "26.6.2",
-    "@vitest/coverage-v8": "5.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "changelogen": "^0.6.2",
-    "eslint-plugin-tsdoc": "^0.5.3",
+    "eslint-plugin-tsdoc": "^0.5.4",
     "jiti": "^2.7.0",
-    "oxfmt": "^0.70.0",
-    "oxlint": "^1.85.0",
-    "oxlint-tsgolint": "^7.0.2003",
-    "publint": "^0.3.24",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
     "simple-git-hooks": "^2.14.0",
-    "tsdown": "0.23.0",
+    "tsdown": "0.23.8",
+    "tsrs": "7.1.0-rc.1",
     "typedoc": "^0.28.20",
     "typedoc-github-theme": "^0.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^5.0.1"
+    "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"

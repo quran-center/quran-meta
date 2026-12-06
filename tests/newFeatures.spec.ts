@@ -21,9 +21,13 @@ import * as qalun from "../src/qalun"
 import { getListsOfRiwaya } from "../src/lists"
 import { HafsLists } from "../src/lists/HafsLists"
 import { QalunLists } from "../src/lists/QalunLists"
-import type { RiwayaName } from "../src/lists/types"
+import type { PartType, RiwayaName } from "../src/lists/types"
+import type { QuranMeta } from "../src/types"
 
 const riwayas: RiwayaName[] = ["Bazzi", "Douri", "Hafs", "Qalun", "Qunbul", "Shuba", "Sousi", "Warsh"]
+
+/** Hafs data with some of the counts in meta changed */
+const withMeta = (meta: Partial<QuranMeta>) => ({ ...HafsLists, meta: { ...HafsLists.meta, ...meta } })
 
 describe(getPartRange, () => {
   it("returns first and last ayah ids", () => {
@@ -38,6 +42,10 @@ describe(getPartRange, () => {
     expect(() => getPartRange("juz", 31, HafsLists)).toThrow(RangeError)
     expect(() => getPartRange("thumunAlHizb", 1, HafsLists)).toThrow("Hafs has no thumunAlHizb data")
     expect(getPartRange("thumunAlHizb", 1, QalunLists)[0]).toBe(1)
+  })
+
+  it("throws for an unknown part type", () => {
+    expect(() => getPartRange("verse" as PartType, 1, HafsLists)).toThrow("Invalid part type: verse")
   })
 })
 
@@ -114,6 +122,36 @@ describe(customizeRiwaya, () => {
   it("rejects inconsistent lists", () => {
     expect(() => customizeRiwaya(HafsLists, { PageList: [0, 1, 50, 20, 6237] })).toThrow("PageList is not ascending")
     expect(() => customizeRiwaya(HafsLists, { PageList: [0, 1, 50, 6000] })).toThrow("PageList must end with")
+    expect(() => customizeRiwaya(HafsLists, { PageList: [0, 2, 50, 6237] })).toThrow(
+      "PageList must start with [0, 1, ...]"
+    )
+  })
+
+  it("rejects sajdas that are out of order or out of range", () => {
+    for (const SajdaList of [[1000, 500], [0], [6237]]) {
+      expect(() => customizeRiwaya(HafsLists, { SajdaList })).toThrow(
+        "SajdaList must be ascending ayah ids within range"
+      )
+    }
+  })
+
+  it("reports lists that disagree with the counts in meta", () => {
+    expect(validateRiwayaData(withMeta({ numSurahs: 113 }))).toEqual([
+      "SurahList has 114 surahs, meta.numSurahs is 113"
+    ])
+    expect(validateRiwayaData(withMeta({ numPages: 603 }))).toEqual(["PageList has 604 entries, meta expects 603"])
+    expect(validateRiwayaData(withMeta({ numSajdas: 14 }))).toEqual(["SajdaList has 15 entries, meta.numSajdas is 14"])
+    expect(validateRiwayaData(withMeta({ numThumunAlHizbs: 480 }))).toEqual([
+      "HizbEighthList is missing but meta expects 480 entries"
+    ])
+  })
+
+  it("reports surahs that do not follow on from the previous one", () => {
+    const SurahList = structuredClone(HafsLists.SurahList)
+    SurahList[2][0] = 9
+    expect(validateRiwayaData({ ...HafsLists, SurahList })).toContain(
+      "SurahList: surah 2 does not start right after surah 1"
+    )
   })
 
   it.each(riwayas)("reports no problems for the built-in %s data", (riwaya) => {
@@ -193,5 +231,7 @@ describe("riwaya entry points", () => {
     expect(createQalun().getThumunAlHizbMetaByAyahId(1).thumunAlHizbId).toBe(1)
     // @ts-expect-error Hafs has no thumun al-hizb data
     expect(() => hafs.quran.findThumunAlHizbByAyahId(1)).toThrow()
+    // @ts-expect-error Hafs has no thumun al-hizb data
+    expect(() => hafs.quran.getThumunAlHizbMeta(1)).toThrow("Riwaya Hafs does not have Hizb Eighth List data.")
   })
 })

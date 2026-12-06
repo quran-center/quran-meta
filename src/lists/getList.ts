@@ -12,8 +12,6 @@ export interface PartBlock {
   startAyahId: AyahId
   ayahCount: AyahId
 }
-type PartBlocker = (value: AyahId | SurahInfo, index: number) => PartBlock
-
 function isSurahInfo(value: unknown): value is SurahInfo {
   return Array.isArray(value) && value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number"
 }
@@ -26,43 +24,21 @@ function isSurahList(list: AyahId[] | SurahInfo[]): list is SurahInfo[] {
   return list.every((entry) => isSurahInfo(entry))
 }
 
-function toPartFormatter(type: PartType, list: AyahId[] | SurahInfo[]): PartBlocker {
+/** Turns a boundary list into one block per part, dropping the leading and trailing sentinels */
+function toPartBlocks(type: PartType, list: AyahId[] | SurahInfo[]): PartBlock[] {
   if (type === "surah") {
     if (!isSurahList(list)) {
       throw new TypeError("Expected a surah list when formatting surah blocks")
     }
 
-    return (value: AyahId | SurahInfo) => {
-      if (!isSurahInfo(value)) {
-        throw new TypeError("Expected a surah info tuple")
-      }
-
-      const [startAyahId, ayahCount] = value
-      return {
-        ayahCount,
-        startAyahId
-      }
-    }
+    return list.slice(1, -1).map(([startAyahId, ayahCount]) => ({ ayahCount, startAyahId }))
   }
 
   if (!isAyahList(list)) {
     throw new TypeError("Expected an ayah-id list when formatting part blocks")
   }
 
-  return (value: AyahId | SurahInfo, index: number) => {
-    if (isSurahInfo(value)) {
-      throw new TypeError("Expected an ayah id value")
-    }
-
-    const ayahId = value
-    const nextAyahId = list[index + 2]
-    const ayahCount = nextAyahId - ayahId
-
-    return {
-      ayahCount,
-      startAyahId: ayahId
-    }
-  }
+  return list.slice(1, -1).map((startAyahId, index) => ({ ayahCount: list[index + 2] - startAyahId, startAyahId }))
 }
 
 /**
@@ -89,7 +65,7 @@ export function generatePartBlocks(name: PartType, data: RiwayaData): PartBlock[
     throw new TypeError(`Expected array for ${listName}`)
   }
 
-  return list.slice(1, -1).map(toPartFormatter(name, list))
+  return toPartBlocks(name, list)
 }
 
 /**
@@ -126,6 +102,5 @@ export function getList(name: PartType, lists: RiwayaData): AyahId[] | SurahList
  * @category Riwaya Data
  */
 export function getListNormalised(name: PartType, lists: RiwayaData): PartBlock[] {
-  const list = getList(name, lists)
-  return list.slice(1, -1).map(toPartFormatter(name, list))
+  return toPartBlocks(name, getList(name, lists))
 }
