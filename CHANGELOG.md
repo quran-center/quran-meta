@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## v7.1.0
+
+[compare changes](https://github.com/quran-center/quran-meta/compare/v7.0.0...v7.1.0)
+
+### 🚀 Enhancements
+
+- Add Warsh juz and quarter boundaries with corrections and update related tests ([a17913f](https://github.com/quran-center/quran-meta/commit/a17913f))
+
+### 🏡 Chore
+
+- Update pnpm workspace configuration and add pnpmfile for TypeDoc compatibility ([e41a0b2](https://github.com/quran-center/quran-meta/commit/e41a0b2))
+
+### ❤️ Contributors
+
+- HG ([@husayt](https://github.com/husayt))
+
 ## v7.0.0
 
 [compare changes](https://github.com/quran-center/quran-meta/compare/v6.1.1...v7.0.0)

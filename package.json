@@ -1,6 +1,6 @@
 {
   "name": "quran-meta",
-  "version": "7.0.1",
+  "version": "7.1.0",
   "description": "Quran metadata for 8 riwayas: surahs, ayahs, juz, hizb, pages, rukus, manzils and sajdas, with conversion between riwaya numberings. Cross-checked against multiple published sources, 100% test coverage",
   "keywords": [
     "ayah",
