@@ -119,9 +119,9 @@
     "publint": "^0.3.25",
     "simple-git-hooks": "^2.14.0",
     "tsdown": "0.23.8",
-    "tsrs": "7.1.0-rc.1",
     "typedoc": "^0.28.20",
     "typedoc-github-theme": "^0.4.0",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
@@ -130,5 +130,5 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@10.34.5+sha512.a4ee05f2f73658255bd6a89859c065a45c28a57daefae2c893a168ee2b73168c37b91e83e57ea67654ad03f03031746430e8bce38e362e042605fb8abc80192e"
+  "packageManager": "pnpm@12.26.0"
 }
