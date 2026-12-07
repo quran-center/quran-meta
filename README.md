@@ -251,7 +251,7 @@ The full reference is at **[quran-center.github.io/quran-meta/docs](https://qura
 
 The lists are generated from one source and checked against the others; where the sources disagree, the difference is either fixed or documented. The test suite has 100% statement, branch, function and line coverage, and CI fails if any of it drops.
 
-`pnpm verify` checks the lists against these sources, and `pnpm verify:lists` cross-checks them against the quranpedia dumps they were generated from:
+`pnpm verify` checks the lists against these sources, and `pnpm verify:lists` cross-checks them against the quranpedia dumps they were generated from, with corrections documented in the [data verification notes](examples/data-check/NOTES.md):
 
 - `qcloud-meta.json`: [AlQuran Cloud API metadata](https://api.alquran.cloud/v1/meta)
 - `tanzil-data.js`: [Tanzil.net metadata](https://tanzil.net/res/text/metadata/quran-data.js)

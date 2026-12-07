@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest"
+import boundaries from "../examples/data-check/data/warsh-boundaries.json"
+import { findJuz, findJuzByAyahId, findRubAlHizbByAyahId, getJuzMeta } from "../src/warsh"
 import {
   HizbQuarterList,
   JuzList,
@@ -11,6 +13,31 @@ import {
 } from "../src/lists/WarshLists"
 
 describe("WarshMeta Validation", () => {
+  test("juz and quarter lists match the QPC Warsh corrections in issue #56", () => {
+    expect(HizbQuarterList).toEqual(boundaries.HizbQuarterList)
+    expect(JuzList).toEqual(boundaries.JuzList)
+  })
+
+  test("juz 2 and 16 use Warsh ayah numbers", () => {
+    expect(getJuzMeta(2).first).toEqual([2, 141])
+    expect(findJuz(2, 140)).toBe(1)
+    expect(findJuz(2, 141)).toBe(2)
+    expect(getJuzMeta(16).first).toEqual([18, 74])
+    expect(findJuz(18, 73)).toBe(15)
+    expect(findJuz(18, 74)).toBe(16)
+  })
+
+  test("quarter lookups change at each corrected boundary", () => {
+    for (let quarter = 1; quarter <= 240; quarter++) {
+      const first = boundaries.HizbQuarterList[quarter]
+      const last = boundaries.HizbQuarterList[quarter + 1] - 1
+      expect(findRubAlHizbByAyahId(first)).toBe(quarter)
+      expect(findRubAlHizbByAyahId(last)).toBe(quarter)
+      expect(findJuzByAyahId(first)).toBe(Math.ceil(quarter / 8))
+      expect(findJuzByAyahId(last)).toBe(Math.ceil(quarter / 8))
+    }
+  })
+
   test("numAyahs should match total ayahs in last surah", () => {
     const lastSurah = SurahList[114]
     const calculated = lastSurah[0] + lastSurah[1] - 1

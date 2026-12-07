@@ -38,6 +38,8 @@ const scriptRef = "examples/data-check/generate-riwayah-lists.ts"
 // ---------- Riwayah registry ----------
 
 interface RiwayahConfig {
+  /** Corrected juz/quarter boundaries, relative to this script's directory */
+  boundaryFile?: string
   /** Extra names accepted on the command line */
   aliases?: string[]
   /** The existing src/lists module is canonical - never overwrite it, only cross-check */
@@ -56,7 +58,11 @@ const riwayahs: Record<string, RiwayahConfig> = {
   qunbul: { dataFile: "data/quranpedia/qunbul-data.json", name: "Qunbul" },
   shuba: { dataFile: "data/quranpedia/shuba-data.json", name: "Shuba" },
   sousi: { dataFile: "data/quranpedia/sousi-data.json", name: "Sousi" },
-  warsh: { dataFile: "data/quranpedia/warsh-data.json", name: "Warsh" }
+  warsh: {
+    boundaryFile: "data/warsh-boundaries.json",
+    dataFile: "data/quranpedia/warsh-data.json",
+    name: "Warsh"
+  }
 }
 
 // ---------- Source data shape (quranpedia.net JSON dump) ----------
@@ -238,14 +244,14 @@ function boundaryList(ayahs: Ayah[], field: NumericField): number[] {
   return list
 }
 
-function buildLists(ayahs: Ayah[]): Generated {
+function buildLists(ayahs: Ayah[], boundaries?: { HizbQuarterList: number[]; JuzList: number[] }): Generated {
   const sentinel = ayahs.length + 1
 
   const PageList = boundaryList(ayahs, "page_number")
-  const JuzList = boundaryList(ayahs, "juz")
+  const JuzList = boundaries?.JuzList ?? boundaryList(ayahs, "juz")
   const ManzilList = boundaryList(ayahs, "manzil")
   const RukuList = boundaryList(ayahs, "ruku")
-  const HizbQuarterList = boundaryList(ayahs, "hizb")
+  const HizbQuarterList = boundaries?.HizbQuarterList ?? boundaryList(ayahs, "hizb")
   const SajdaList = ayahs.filter((a) => a.text.includes("۩")).map((a) => a.ayahId)
 
   // SurahList: start / ayahCount / rukuCount from the data; revelation order,
@@ -301,6 +307,9 @@ function formatSurahRow([start, ayahCount, order, rukuCount, name, isMeccan]: Su
 
 function renderModule(config: RiwayahConfig, { lists, meta }: Generated): string {
   const { name } = config
+  const boundarySource = config.boundaryFile
+    ? `// Juz and quarter boundaries: examples/data-check/${config.boundaryFile} (https://github.com/quran-center/quran-meta/issues/56)\n`
+    : ""
   const surahRows = lists.SurahList.map((row, i) => {
     const comment = i === 0 ? " // This value is not used, but is here to make the array 1-indexed" : ""
     const comma = i === lists.SurahList.length - 1 ? "" : ","
@@ -312,7 +321,7 @@ import type { FixedArray } from "../ts-utils"
 import type { Riwayas } from "./types"
 
 // Lists generated from examples/data-check/${config.dataFile} by ${scriptRef}
-// Note: ${name} has no HizbEighthList (thumun al-hizb) - no verified source data is available for it.
+${boundarySource}// Note: ${name} has no HizbEighthList (thumun al-hizb) - no verified source data is available for it.
 
 // ------------------ Hizb Quarter (Rub-ul-Hizb) Data ---------------------
 
@@ -512,7 +521,13 @@ async function main(): Promise<void> {
 
     let generated: Generated
     try {
-      generated = buildLists(loadAyahs(join(here, config.dataFile)))
+      const boundaries = config.boundaryFile
+        ? (JSON.parse(readFileSync(join(here, config.boundaryFile), "utf8")) as {
+            HizbQuarterList: number[]
+            JuzList: number[]
+          })
+        : undefined
+      generated = buildLists(loadAyahs(join(here, config.dataFile)), boundaries)
     } catch (error) {
       console.error(`  Failed: ${error instanceof Error ? error.message : String(error)}`)
       failures++
