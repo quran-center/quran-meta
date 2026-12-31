@@ -13,32 +13,33 @@ import {
   SurahList
 } from "../../../src/lists/HafsLists"
 import { createHafs, meta } from "../../../src/hafs"
+import { reportMismatch } from "../mismatches"
 import type { Juz, Surah, SurahInfo } from "../../../src/types"
 
 import tanzilData from "./../data/tanzil-data.js"
 
 const quran = createHafs()
 
-export function checkTanzil() {
-  console.log("=====================================")
-  console.log("\x1b[32mChecking against Tanzil data\x1b[0m")
-  console.log("-------------------------------------")
+const group = "Tanzil Hafs"
+const mismatch = (what: string, ...values: unknown[]) =>
+  reportMismatch(group, `${what} ${JSON.stringify(values)}`, "different", "different")
 
+export function checkTanzil(): string {
   for (let surahNo: Surah = 1; surahNo <= meta.numSurahs; surahNo++) {
     const [startAyahId, ayahCount, surahOrder, rukuCount, _name, _isMeccan]: SurahInfo = SurahList[surahNo]
     const sura = tanzilData.Sura[surahNo]
 
     if (startAyahId !== sura[0] + 1) {
-      console.warn("Error: Tanzil surah: ", startAyahId, sura)
+      mismatch("Error: Tanzil surah", startAyahId, sura)
     }
     if (ayahCount !== sura[1]) {
-      console.warn("Error: Tanzil surah: ", ayahCount, sura)
+      mismatch("Error: Tanzil surah", ayahCount, sura)
     }
     if (surahOrder !== sura[2]) {
-      console.warn("Error: Tanzil surah: ", surahOrder, sura)
+      mismatch("Error: Tanzil surah", surahOrder, sura)
     }
     if (rukuCount !== sura[3]) {
-      console.warn("Error: Tanzil surah: ", rukuCount, sura)
+      mismatch("Error: Tanzil surah", rukuCount, sura)
     }
   }
 
@@ -47,10 +48,10 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.Juz[juzNo]
 
     if (juzNo !== quran.findJuz(sura, ayah)) {
-      console.warn("Error: Tanzil juz: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil juz", ayahId, sura, ayah)
     }
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil juz: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil juz", ayahId, sura, ayah)
     }
   }
 
@@ -59,10 +60,10 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.HizbQaurter[rubHizb]
 
     if (rubHizb !== quran.findRubAlHizb(sura, ayah)) {
-      console.warn("Error: Tanzil rubAlHizb: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil rubAlHizb", ayahId, sura, ayah)
     }
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil findRubAlHizb: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil findRubAlHizb", ayahId, sura, ayah)
     }
   }
 
@@ -71,7 +72,7 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.Manzil[manzil]
 
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil manzil: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil manzil", ayahId, sura, ayah)
     }
   }
 
@@ -80,7 +81,7 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.Ruku[rukuNo]
 
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil ruku ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil ruku", ayahId, sura, ayah)
     }
   }
 
@@ -89,7 +90,7 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.Page[page]
 
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil page: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil page", ayahId, sura, ayah)
     }
   }
 
@@ -98,7 +99,8 @@ export function checkTanzil() {
     const [sura, ayah] = tanzilData.Sajda[sajda + 1]
 
     if (ayahId !== quran.findAyahIdBySurah(sura, ayah)) {
-      console.warn("Error: Tanzil sajda: ", ayahId, sura, ayah)
+      mismatch("Error: Tanzil sajda", ayahId, sura, ayah)
     }
   }
+  return group
 }

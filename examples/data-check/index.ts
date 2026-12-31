@@ -1,41 +1,24 @@
+/**
+ * Checks the lists in src/lists against the external sources in data/. Run with `pnpm verify`.
+ *
+ * Fails on any difference that is not recorded in accepted-differences.json.
+ * `pnpm verify --accept` records the current differences; give new groups a reason.
+ *
+ * To cross-check all riwaya lists against the quranpedia data dumps
+ * (or generate missing ones), run `pnpm verify:lists` - see generate-riwayah-lists.ts
+ */
+
 import { checkBazzi } from "./Bazzi"
 import { checkDouri } from "./Douri"
 import { checkHafs } from "./Hafs"
+import { finishChecks } from "./mismatches"
 import { checkQalun } from "./Qalun"
-import { checkQunbul } from "./Qunbul"
 import { checkShuba } from "./Shuba"
 import { checkSousi } from "./Sousi"
 import { checkWarsh } from "./Warsh"
 
-/**
- * Run with `pnpm verify`
- */
+const groups = [...checkHafs(), checkQalun(), checkWarsh(), checkDouri(), checkSousi(), checkShuba(), checkBazzi()]
 
-// Comment out the checks you don't want to run
-
-console.log("checking Hafs data...")
-checkHafs()
-
-console.log("checking Qalun data...")
-checkQalun()
-
-console.log("checking Warsh data...")
-checkWarsh()
-
-console.log("checking Douri data...")
-checkDouri()
-
-console.log("checking Sousi data...")
-checkSousi()
-
-console.log("checking Shuba data...")
-checkShuba()
-
-console.log("checking Bazzi data...")
-checkBazzi()
-
-console.log("checking Qunbul data...")
-checkQunbul()
-
-// To cross-check all riwaya lists against the quranpedia data dumps
-// (or generate missing ones), run `pnpm verify:lists` - see generate-riwayah-lists.ts
+if (!finishChecks(groups, process.argv.includes("--accept"))) {
+  process.exitCode = 1
+}

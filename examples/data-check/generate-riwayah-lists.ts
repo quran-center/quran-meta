@@ -9,10 +9,17 @@
  * Each ayah entry provides: number, surah, page_number, juz,
  * hizb (1..240 = rub-al-hizb quarter), ruku, manzil, text (۩ marks sajda).
  * Surah name / revelation order / isMeccan are taken from HafsLists.ts
- * (riwaya-independent); per-surah ruku counts are computed from the data.
+ * (riwaya-independent); per-surah ruku counts are computed from the ruku list.
+ *
+ * The dumps number many juz, quarter and ruku boundaries with Hafs ayah numbers, which
+ * are off by an ayah or more in the other riwayas (issue #56). For those lists the config
+ * names a corrected boundary file, or takes the Hafs boundaries by their text.
+ *
+ * Differences that are known and accepted are recorded in accepted-differences.json;
+ * `--check` fails on any other difference. `--accept` records the current ones.
  *
  * Usage:
- *   pnpx jiti examples/data-check/generate-riwayah-lists.ts <riwayah...|all> [--check] [--force] [--stdout]
+ *   pnpx jiti examples/data-check/generate-riwayah-lists.ts <riwayah...|all> [--check] [--accept] [--force] [--stdout]
  *
  *   (no flags)  writes src/lists/<Name>Lists.ts when missing; when the module
  *               already exists it cross-checks against it instead
@@ -29,7 +36,10 @@ import { execSync } from "node:child_process"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { SurahList as HafsSurahList } from "../../src/lists/HafsLists"
+import { HafsLists, SurahList as HafsSurahList } from "../../src/lists/HafsLists"
+import type { RiwayaName } from "../../src/lists/types"
+import { mapBoundaries } from "./boundaries"
+import { finishChecks, reportMismatch } from "./mismatches"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const listsDir = join(here, "..", "..", "src", "lists")
@@ -37,9 +47,13 @@ const scriptRef = "examples/data-check/generate-riwayah-lists.ts"
 
 // ---------- Riwayah registry ----------
 
+type BoundaryListName = "HizbQuarterList" | "JuzList" | "RukuList"
+
 interface RiwayahConfig {
   /** Corrected juz/quarter boundaries, relative to this script's directory */
   boundaryFile?: string
+  /** Lists that start at the same words as in Hafs, taken from HafsLists instead of the dump */
+  fromHafs?: BoundaryListName[]
   /** Extra names accepted on the command line */
   aliases?: string[]
   /** The existing src/lists module is canonical - never overwrite it, only cross-check */
@@ -47,20 +61,46 @@ interface RiwayahConfig {
   /** Source data file, relative to this script's directory */
   dataFile: string
   /** Canonical riwayah name used in generated identifiers (e.g. "Sousi" -> SousiLists) */
-  name: string
+  name: RiwayaName
 }
 
 const riwayahs: Record<string, RiwayahConfig> = {
-  bazzi: { dataFile: "data/quranpedia/bazzi-data.json", name: "Bazzi" },
-  douri: { dataFile: "data/quranpedia/douri-data.json", name: "Douri" },
+  bazzi: {
+    dataFile: "data/quranpedia/bazzi-data.json",
+    fromHafs: ["HizbQuarterList", "JuzList", "RukuList"],
+    name: "Bazzi"
+  },
+  douri: {
+    boundaryFile: "data/douri-boundaries.json",
+    dataFile: "data/quranpedia/douri-data.json",
+    fromHafs: ["RukuList"],
+    name: "Douri"
+  },
   hafs: { checkOnly: true, dataFile: "data/quranpedia/hafs-data.json", name: "Hafs" },
-  qalun: { aliases: ["qaloon"], dataFile: "data/quranpedia/qaloon-data.json", name: "Qalun" },
-  qunbul: { dataFile: "data/quranpedia/qunbul-data.json", name: "Qunbul" },
+  // QalunLists juz, quarters and eighths come from KFQC data, not from the dump
+  qalun: {
+    aliases: ["qaloon"],
+    checkOnly: true,
+    dataFile: "data/quranpedia/qaloon-data.json",
+    fromHafs: ["RukuList"],
+    name: "Qalun"
+  },
+  qunbul: {
+    dataFile: "data/quranpedia/qunbul-data.json",
+    fromHafs: ["HizbQuarterList", "JuzList", "RukuList"],
+    name: "Qunbul"
+  },
   shuba: { dataFile: "data/quranpedia/shuba-data.json", name: "Shuba" },
-  sousi: { dataFile: "data/quranpedia/sousi-data.json", name: "Sousi" },
+  sousi: {
+    boundaryFile: "data/douri-boundaries.json",
+    dataFile: "data/quranpedia/sousi-data.json",
+    fromHafs: ["RukuList"],
+    name: "Sousi"
+  },
   warsh: {
     boundaryFile: "data/warsh-boundaries.json",
     dataFile: "data/quranpedia/warsh-data.json",
+    fromHafs: ["RukuList"],
     name: "Warsh"
   }
 }
@@ -244,14 +284,14 @@ function boundaryList(ayahs: Ayah[], field: NumericField): number[] {
   return list
 }
 
-function buildLists(ayahs: Ayah[], boundaries?: { HizbQuarterList: number[]; JuzList: number[] }): Generated {
+function buildLists(ayahs: Ayah[], boundaries: Partial<Record<BoundaryListName, number[]>>): Generated {
   const sentinel = ayahs.length + 1
 
   const PageList = boundaryList(ayahs, "page_number")
-  const JuzList = boundaries?.JuzList ?? boundaryList(ayahs, "juz")
+  const JuzList = boundaries.JuzList ?? boundaryList(ayahs, "juz")
   const ManzilList = boundaryList(ayahs, "manzil")
-  const RukuList = boundaryList(ayahs, "ruku")
-  const HizbQuarterList = boundaries?.HizbQuarterList ?? boundaryList(ayahs, "hizb")
+  const RukuList = boundaries.RukuList ?? boundaryList(ayahs, "ruku")
+  const HizbQuarterList = boundaries.HizbQuarterList ?? boundaryList(ayahs, "hizb")
   const SajdaList = ayahs.filter((a) => a.text.includes("۩")).map((a) => a.ayahId)
 
   // SurahList: start / ayahCount / rukuCount from the data; revelation order,
@@ -263,8 +303,11 @@ function buildLists(ayahs: Ayah[], boundaries?: { HizbQuarterList: number[]; Juz
       throw new Error(`No ayahs for surah ${s}`)
     }
     const [, , order, , name, isMeccan] = HafsSurahList[s]
-    const rukuCount = new Set(surahAyahs.map((a) => a.ruku)).size
-    SurahList.push([surahAyahs[0].ayahId, surahAyahs.length, order, rukuCount, name, isMeccan])
+    const surahStart = surahAyahs[0].ayahId
+    const rukuCount = RukuList.slice(1, -1).filter(
+      (id) => id >= surahStart && id < surahStart + surahAyahs.length
+    ).length
+    SurahList.push([surahStart, surahAyahs.length, order, rukuCount, name, isMeccan])
   }
   SurahList.push([sentinel, 1, 1, 1, "", false])
 
@@ -307,9 +350,10 @@ function formatSurahRow([start, ayahCount, order, rukuCount, name, isMeccan]: Su
 
 function renderModule(config: RiwayahConfig, { lists, meta }: Generated): string {
   const { name } = config
-  const boundarySource = config.boundaryFile
-    ? `// Juz and quarter boundaries: examples/data-check/${config.boundaryFile} (https://github.com/quran-center/quran-meta/issues/56)\n`
-    : ""
+  const boundarySource = [
+    config.boundaryFile ? `// Juz and quarter boundaries: examples/data-check/${config.boundaryFile}\n` : "",
+    config.fromHafs ? `// Taken from Hafs by text, not by ayah number: ${config.fromHafs.join(", ")}\n` : ""
+  ].join("")
   const surahRows = lists.SurahList.map((row, i) => {
     const comment = i === 0 ? " // This value is not used, but is here to make the array 1-indexed" : ""
     const comma = i === lists.SurahList.length - 1 ? "" : ","
@@ -402,42 +446,27 @@ interface ExistingLists {
   meta: Record<string, unknown>
 }
 
-function diffNumberList(label: string, generated: readonly number[], existing: readonly number[]): number {
-  let mismatches = 0
-  if (generated.length !== existing.length) {
-    console.error(`  ${label}: length mismatch - generated ${generated.length}, existing ${existing.length}`)
-    mismatches++
-  }
+function diffNumberList(group: string, label: string, generated: readonly number[], existing: readonly number[]): void {
   const max = Math.max(generated.length, existing.length)
-  let reported = 0
   for (let i = 0; i < max; i++) {
     if (generated[i] !== existing[i]) {
-      mismatches++
-      if (reported < 10) {
-        console.error(`  ${label}[${i}]: generated ${generated[i]}, existing ${existing[i]}`)
-        reported++
-      }
+      reportMismatch(group, `${label}[${i}]`, existing[i], generated[i])
     }
   }
-  if (mismatches > reported + (generated.length === existing.length ? 0 : 1)) {
-    console.error(`  ${label}: ... ${mismatches} differing entries in total`)
-  }
-  return mismatches
 }
 
-async function checkAgainstExisting(config: RiwayahConfig, generated: Generated): Promise<number> {
+async function checkAgainstExisting(config: RiwayahConfig, generated: Generated): Promise<void> {
+  const group = groupOf(config)
   const moduleName = `${config.name}Lists`
   const mod = (await import(`../../src/lists/${moduleName}`)) as Record<string, unknown>
   const existing = mod[moduleName] as ExistingLists | undefined
   if (!existing) {
-    console.error(`  ${moduleName} export not found in src/lists/${moduleName}.ts`)
-    return 1
+    throw new Error(`${moduleName} export not found in src/lists/${moduleName}.ts`)
   }
 
-  let mismatches = 0
   const numberLists = ["HizbQuarterList", "JuzList", "ManzilList", "PageList", "RukuList", "SajdaList"] as const
   for (const listName of numberLists) {
-    mismatches += diffNumberList(listName, generated.lists[listName], existing[listName])
+    diffNumberList(group, listName, generated.lists[listName], existing[listName])
   }
 
   // SurahList: startAyahId / ayahCount / revelationOrder / rukuCount / isMeccan
@@ -446,8 +475,7 @@ async function checkAgainstExisting(config: RiwayahConfig, generated: Generated)
     const gen = generated.lists.SurahList[s]
     const old = existing.SurahList[s]
     if (!old) {
-      console.error(`  SurahList[${s}]: missing in existing lists`)
-      mismatches++
+      reportMismatch(group, `SurahList[${s}]`, "missing", gen[0])
       continue
     }
     for (const [field, index] of [
@@ -458,8 +486,7 @@ async function checkAgainstExisting(config: RiwayahConfig, generated: Generated)
       ["isMeccan", 5]
     ] as const) {
       if (gen[index] !== old[index]) {
-        console.error(`  SurahList[${s}].${field}: generated ${gen[index]}, existing ${old[index]}`)
-        mismatches++
+        reportMismatch(group, `SurahList[${s}].${field}`, old[index], gen[index])
       }
     }
     if (gen[4] !== old[4]) {
@@ -470,18 +497,18 @@ async function checkAgainstExisting(config: RiwayahConfig, generated: Generated)
   // Meta counts (numThumunAlHizbs is not derivable from this data source - skipped)
   for (const [key, value] of Object.entries(generated.meta)) {
     if (existing.meta[key] !== value) {
-      console.error(`  meta.${key}: generated ${value}, existing ${String(existing.meta[key])}`)
-      mismatches++
+      reportMismatch(group, `meta.${key}`, String(existing.meta[key]), String(value))
     }
   }
-
-  return mismatches
 }
 
 // ---------- CLI ----------
 
+/** Group name in accepted-differences.json */
+const groupOf = (config: RiwayahConfig) => `quranpedia ${config.name}`
+
 function usage(): void {
-  console.error(`Usage: pnpx jiti ${scriptRef} <riwayah...|all> [--check] [--force] [--stdout]`)
+  console.error(`Usage: pnpx jiti ${scriptRef} <riwayah...|all> [--check] [--accept] [--force] [--stdout]`)
   console.error(`Riwayahs: ${Object.keys(riwayahs).join(", ")}`)
 }
 
@@ -497,7 +524,7 @@ async function main(): Promise<void> {
   const flags = new Set(args.filter((a) => a.startsWith("--")))
   const requested = args.filter((a) => !a.startsWith("--")).map((a) => a.toLowerCase())
 
-  const unknownFlags = [...flags].filter((f) => !["--check", "--force", "--stdout"].includes(f))
+  const unknownFlags = [...flags].filter((f) => !["--accept", "--check", "--force", "--stdout"].includes(f))
   if (unknownFlags.length > 0 || requested.length === 0) {
     if (unknownFlags.length > 0) {
       console.error(`Unknown flags: ${unknownFlags.join(", ")}`)
@@ -509,6 +536,7 @@ async function main(): Promise<void> {
 
   const keys = requested.includes("all") ? Object.keys(riwayahs) : requested.map(resolveKey)
   let failures = 0
+  const checked: string[] = []
 
   for (const [i, key] of keys.entries()) {
     if (!key) {
@@ -527,7 +555,14 @@ async function main(): Promise<void> {
             JuzList: number[]
           })
         : undefined
-      generated = buildLists(loadAyahs(join(here, config.dataFile)), boundaries)
+      const fromHafs = Object.fromEntries(
+        (config.fromHafs ?? []).map((listName) => [listName, mapBoundaries(HafsLists[listName], "Hafs", config.name)])
+      )
+      generated = buildLists(loadAyahs(join(here, config.dataFile)), {
+        HizbQuarterList: boundaries?.HizbQuarterList,
+        JuzList: boundaries?.JuzList,
+        ...fromHafs
+      })
     } catch (error) {
       console.error(`  Failed: ${error instanceof Error ? error.message : String(error)}`)
       failures++
@@ -543,20 +578,15 @@ async function main(): Promise<void> {
     const outFile = join(listsDir, `${config.name}Lists.ts`)
     const exists = existsSync(outFile)
 
-    if (flags.has("--check") || (exists && (config.checkOnly || !flags.has("--force")))) {
+    if (flags.has("--check") || flags.has("--accept") || (exists && (config.checkOnly || !flags.has("--force")))) {
       if (!exists) {
         console.error(`  Cannot check: src/lists/${config.name}Lists.ts does not exist`)
         failures++
         continue
       }
       // oxlint-disable-next-line eslint/no-await-in-loop -- sequential by design, so per-riwayah console output stays in order
-      const mismatches = await checkAgainstExisting(config, generated)
-      if (mismatches > 0) {
-        console.error(`✗ ${config.name}: ${mismatches} mismatches against src/lists/${config.name}Lists.ts`)
-        failures++
-      } else {
-        console.error(`✓ ${config.name}: matches src/lists/${config.name}Lists.ts`)
-      }
+      await checkAgainstExisting(config, generated)
+      checked.push(groupOf(config))
       if (!flags.has("--check") && !config.checkOnly && !flags.has("--force")) {
         console.error(`  (src/lists/${config.name}Lists.ts already exists - checked instead; use --force to overwrite)`)
       }
@@ -574,7 +604,7 @@ async function main(): Promise<void> {
     console.error(`Wrote src/lists/${config.name}Lists.ts`)
   }
 
-  if (failures > 0) {
+  if (!finishChecks(checked, flags.has("--accept")) || failures > 0) {
     process.exitCode = 1
   }
 }

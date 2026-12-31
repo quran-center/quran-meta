@@ -5,8 +5,6 @@
 
 import { createShuba } from "../../../src/shuba"
 import { checkKFQCData } from "../checkKFQC"
-import ShubaData from "../data/shubaData_v2-0.json"
+import data from "../data/shubaData_v2-0.json"
 
-export function checkKFQCShuba() {
-  checkKFQCData("Shuba", createShuba(), ShubaData)
-}
+export const checkKFQCShuba = () => checkKFQCData("Shuba", createShuba(), data)

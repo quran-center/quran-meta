@@ -1,6 +1,6 @@
 {
   "name": "quran-meta",
-  "version": "7.1.0",
+  "version": "7.1.1",
   "description": "Quran metadata for 8 riwayas: surahs, ayahs, juz, hizb, pages, rukus, manzils and sajdas, with conversion between riwaya numberings. Cross-checked against multiple published sources, 100% test coverage",
   "keywords": [
     "ayah",
@@ -25,7 +25,8 @@
     "url": "git+https://github.com/quran-center/quran-meta.git"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "DATA_LICENSES.md"
   ],
   "type": "module",
   "sideEffects": false,
@@ -92,7 +93,7 @@
     "typecheck": "tsc && tsc -p tests",
     "generate": "node scripts/generate-entries.ts && jiti examples/data-check/generate-ayah-map.ts",
     "generate:check": "node scripts/generate-entries.ts --check && jiti examples/data-check/generate-ayah-map.ts --check",
-    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm generate:check && pnpm test",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm generate:check && pnpm verify && pnpm verify:lists && pnpm test",
     "check:package": "publint --strict && attw --pack . --profile esm-only",
     "size": "node scripts/check-size.ts",
     "docs:api": "typedoc",
@@ -104,24 +105,24 @@
     "release:gh": "changelogen gh release",
     "up": "pnpm update -i -L",
     "verify": "jiti examples/data-check/index.ts",
-    "verify:lists": "jiti examples/data-check/generate-riwayah-lists.ts all --check"
+    "verify:lists": "jiti examples/data-check/derive-douri-boundaries.ts --check && jiti examples/data-check/generate-riwayah-lists.ts all --check"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@types/node": "26.6.11",
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "changelogen": "^0.6.2",
     "eslint-plugin-tsdoc": "^0.5.4",
     "jiti": "^2.7.0",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "publint": "^0.3.25",
     "simple-git-hooks": "^2.14.0",
-    "tsdown": "0.23.8",
+    "tsdown": "0.23.13",
     "typedoc": "^0.28.20",
     "typedoc-github-theme": "^0.4.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
@@ -130,5 +131,5 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.26.0"
+  "packageManager": "pnpm@12.31.0"
 }

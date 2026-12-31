@@ -13,29 +13,30 @@ import {
   SurahList
 } from "../../../src/lists/HafsLists"
 import { createHafs, meta } from "../../../src/hafs"
+import { reportMismatch } from "../mismatches"
 import type { AyahNo, Juz, Surah, SurahInfo } from "../../../src/types"
 
 import quranCloud from "./../data/qcloud-meta.json"
 
 const quran = createHafs()
 
-export function checkQuranCloud() {
-  console.log("=====================================")
-  console.log("\x1b[33mChecking against QuranCloud data\x1b[0m")
-  console.log("-------------------------------------")
+const group = "AlQuran Cloud Hafs"
+const mismatch = (what: string, ...values: unknown[]) =>
+  reportMismatch(group, `${what} ${JSON.stringify(values)}`, "different", "different")
 
+export function checkQuranCloud(): string {
   for (let surahNo: Surah = 1; surahNo <= meta.numSurahs; surahNo++) {
     const [_startAyahId, ayahCount, _surahOrder, _rukuCount, _name, _isMeccan]: SurahInfo = SurahList[surahNo]
     const sura = quranCloud.data.surahs.references[surahNo - 1]
 
     if (ayahCount !== sura.numberOfAyahs) {
-      console.warn("Error QuranCloud surah: ", ayahCount, sura)
+      mismatch("Error QuranCloud surah", ayahCount, sura)
     }
     if (surahNo !== sura.number) {
-      console.warn("Error QuranCloud surah: ", surahNo, sura)
+      mismatch("Error QuranCloud surah", surahNo, sura)
     }
-    // If (startAyahId !== sura[0]) console.warn("Error QuranCloud surah: ", startAyahId, sura)
-    // If (rukuCount !== sura[3]) console.warn("Error QuranCloud surah: ", rukuCount, sura)
+    // If (startAyahId !== sura[0]) mismatch("Error QuranCloud surah", startAyahId, sura)
+    // If (rukuCount !== sura[3]) mismatch("Error QuranCloud surah", rukuCount, sura)
   }
 
   for (let juzNo: Juz = 1; juzNo <= meta.numJuzs; juzNo++) {
@@ -43,10 +44,10 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.juzs.references[juzNo - 1] as { surah: Surah; ayah: AyahNo }
 
     if (juzNo !== quran.findJuz(surah, ayah)) {
-      console.warn("Error QuranCloud juz: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud juz", ayahId, surah, ayah)
     }
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud juz: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud juz", ayahId, surah, ayah)
     }
   }
 
@@ -55,10 +56,10 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.hizbQuarters.references[rubHizb - 1] as { surah: Surah; ayah: AyahNo }
 
     if (rubHizb !== quran.findRubAlHizb(surah, ayah)) {
-      console.warn("Error QuranCloud rubAlHizb: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud rubAlHizb", ayahId, surah, ayah)
     }
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud findRubAlHizb: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud findRubAlHizb", ayahId, surah, ayah)
     }
   }
 
@@ -67,7 +68,7 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.manzils.references[manzil - 1] as { surah: Surah; ayah: AyahNo }
 
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud manzil: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud manzil", ayahId, surah, ayah)
     }
   }
 
@@ -76,7 +77,7 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.rukus.references[rukuNo - 1] as { surah: Surah; ayah: AyahNo }
 
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud ruku ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud ruku", ayahId, surah, ayah)
     }
   }
 
@@ -85,7 +86,7 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.pages.references[page - 1] as { surah: Surah; ayah: AyahNo }
 
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud page: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud page", ayahId, surah, ayah)
     }
   }
 
@@ -94,7 +95,8 @@ export function checkQuranCloud() {
     const { surah, ayah } = quranCloud.data.sajdas.references[sajda] as { surah: Surah; ayah: AyahNo }
 
     if (ayahId !== quran.findAyahIdBySurah(surah, ayah)) {
-      console.warn("Error QuranCloud sajda: ", ayahId, surah, ayah)
+      mismatch("Error QuranCloud sajda", ayahId, surah, ayah)
     }
   }
+  return group
 }

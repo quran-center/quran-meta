@@ -1,17 +1,14 @@
 /**
- * Shared KFQC data checker.
+ * Compares a riwaya's lists (via a QuranRiwaya instance) with an ayah-by-ayah KFQC data dump
+ * from https://qurancomplex.gov.sa/en/techquran/dev/ (data/<Name>Data_v2-*.json).
  *
- * Compares a riwaya's lists (via a QuranRiwaya instance) against an
- * ayah-by-ayah KFQC data dump from https://qurancomplex.gov.sa/en/techquran/dev/
- * (data/<Name>Data_v2-*.json).
- *
- * Each mismatch category reports the first few offending ayahs and is then
- * suppressed, followed by a per-category summary.
+ * Known differences are recorded in accepted-differences.json, see mismatches.ts.
  */
 
 import type { QuranRiwaya } from "../../src/QuranRiwaya"
 import type { RiwayaName } from "../../src/lists/types"
 import type { AyahId } from "../../src/types"
+import { expectSame, reportMismatch } from "./mismatches"
 
 /**
  * Compares surah names ignoring surrounding spaces and the final ى / ي spelling: the KFQC v2
@@ -35,69 +32,56 @@ export interface KFQCAyah {
   sura_no: number
 }
 
-const maxReportsPerCategory = 10
+interface CheckOptions {
+  /** Name of the source in the output, `"KFQC"` by default */
+  source?: string
+  /** Set to false for dumps with another page layout than the 604-page Madinah mushaf used here */
+  pages?: boolean
+  /** Set to false for dumps whose text has no ۞ and ۩ marks */
+  marks?: boolean
+}
 
-export function checkKFQCData(riwaya: RiwayaName, quran: QuranRiwaya<RiwayaName>, data: KFQCAyah[]): void {
-  console.log("=====================================")
-  console.log(`\x1b[35mChecking KFQC ${riwaya} data\x1b[0m`)
-  console.log("-------------------------------------")
-
-  const counts = new Map<string, number>()
-  const report = (category: string, message: string) => {
-    const n = (counts.get(category) ?? 0) + 1
-    counts.set(category, n)
-    if (n <= maxReportsPerCategory) {
-      console.warn(`Error: ${message}`)
-    }
-    if (n === maxReportsPerCategory + 1) {
-      console.warn(`... suppressing further ${category} errors`)
-    }
-  }
-
-  if (data.length !== quran.meta.numAyahs) {
-    report("ayahCount", `ayah count is not matching: ${data.length} (KFQC) vs ${quran.meta.numAyahs} (quran-meta)`)
-  }
+/** @returns The name of the checked group, for `finishChecks` */
+export function checkKFQCData(
+  riwaya: RiwayaName,
+  quran: QuranRiwaya<RiwayaName>,
+  data: KFQCAyah[],
+  { source = "KFQC", pages = true, marks = true }: CheckOptions = {}
+): string {
+  const group = `${source} ${riwaya}`
+  expectSame(group, "number of ayahs", quran.meta.numAyahs, data.length)
 
   const ayahCount = Math.min(data.length, quran.meta.numAyahs)
   for (let ayahId: AyahId = 1; ayahId <= ayahCount; ayahId++) {
-    const ayahMeta = quran.getAyahMeta(ayahId)
+    const ours = quran.getAyahMeta(ayahId)
     const kfqc = data[ayahId - 1]
+    const ref = `${ours.surah}:${ours.ayah}`
 
-    if (kfqc.id !== ayahId) {
-      report("ayahId", `ayahId of Ayah ${ayahId} is not matching: ${kfqc.id}`)
+    expectSame(group, `id of ${ref}`, ayahId, kfqc.id)
+    expectSame(group, `surah of id ${ayahId}`, ours.surah, kfqc.sura_no)
+    expectSame(group, `ayah of id ${ayahId}`, ours.ayah, kfqc.aya_no)
+    expectSame(group, `juz of ${ref}`, ours.juz, kfqc.jozz)
+    // getAyahMeta takes the juz from the quarters, so look at JuzList as well
+    expectSame(group, `JuzList at ${ref}`, quran.findJuzByAyahId(ayahId), ours.juz)
+    if (pages) {
+      // KFQC page can be a span like "34-35" when an ayah crosses a page
+      // boundary - compare against the page the ayah starts on.
+      expectSame(group, `page of ${ref}`, ours.page, Number.parseInt(String(kfqc.page), 10))
     }
-    // KFQC page can be a span like "34-35" when an ayah crosses a page
-    // boundary - compare against the page the ayah starts on.
-    if (ayahMeta.page !== Number.parseInt(String(kfqc.page), 10)) {
-      report("page", `page of Ayah ${ayahId} is not matching: ${ayahMeta.page} vs ${kfqc.page}`)
+    if (marks) {
+      expectSame(group, `sajdah at ${ref}`, ours.isSajdahAyah, kfqc.aya_text.includes("۩"))
+      // The mark is left out where a quarter starts at the first ayah of a surah. Riwayas with
+      // marked eighths have a ۞ inside quarters too, so only quarter starts can be checked.
+      if (ours.isStartOfQuarter && ours.ayah !== 1) {
+        expectSame(group, `۞ at quarter ${ours.rubAlHizbId}, ${ref}`, true, kfqc.aya_text.includes("۞"))
+      }
     }
-    if (ayahMeta.juz !== kfqc.jozz) {
-      report("juz", `juz of Ayah ${ayahId} is not matching: ${ayahMeta.juz} vs ${kfqc.jozz}`)
-    }
-    if (ayahMeta.surah !== kfqc.sura_no) {
-      report("surah", `surah of Ayah ${ayahId} is not matching: ${ayahMeta.surah} vs ${kfqc.sura_no}`)
-    }
-    if (ayahMeta.ayah !== kfqc.aya_no) {
-      report("ayah", `ayah of Ayah ${ayahId} is not matching: ${ayahMeta.ayah} vs ${kfqc.aya_no}`)
-    }
-    if (ayahMeta.isSajdahAyah !== kfqc.aya_text.includes("۩")) {
-      report("sajdah", `sajdah of Ayah ${ayahId} is not matching: ${ayahMeta.isSajdahAyah}`)
-    }
-    if (ayahMeta.ayah === 1) {
-      const name = quran.getSurahMeta(ayahMeta.surah).name.trim()
+    if (ours.ayah === 1) {
+      const { name } = quran.getSurahMeta(ours.surah)
       if (!sameSurahName(kfqc.sura_name_ar, name)) {
-        report(
-          "surahName",
-          `name of Surah ${ayahMeta.surah} is not matching: "${name}" vs "${kfqc.sura_name_ar.trim()}"`
-        )
+        reportMismatch(group, `name of surah ${ours.surah}`, name.trim(), kfqc.sura_name_ar.trim())
       }
     }
   }
-
-  if (counts.size === 0) {
-    console.log(`✓ ${riwaya}: quran-meta lists match the KFQC data`)
-  } else {
-    const summary = [...counts.entries()].map(([category, n]) => `${category}: ${n}`).join(", ")
-    console.log(`✗ ${riwaya}: mismatches against KFQC data - ${summary}`)
-  }
+  return group
 }
