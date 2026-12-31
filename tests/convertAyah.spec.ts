@@ -85,8 +85,12 @@ describe(convertAyah, () => {
 
   it("throws for ayahs that do not exist in the source riwaya", () => {
     expect(() => convertAyah(2, 286, "Warsh", "Hafs")).toThrow(RangeError)
-    expect(() => convertAyah(0 as Surah, 1, "Hafs", "Warsh")).toThrow(RangeError)
-    expect(() => convertAyah(115 as Surah, 1, "Hafs", "Warsh")).toThrow(RangeError)
+    for (const surah of [0, 115, 1.5]) {
+      expect(() => convertAyah(surah as Surah, 1, "Hafs", "Warsh")).toThrow("Surah must be between 1 and 114")
+    }
+    for (const ayah of [0, 1.5, 287]) {
+      expect(() => convertAyah(2, ayah as AyahNo, "Hafs", "Warsh")).toThrow("Ayah must be between 1 and 286")
+    }
   })
 })
 

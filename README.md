@@ -270,7 +270,7 @@ The full reference is at **[quran-center.github.io/quran-meta/docs](https://qura
 - Node 22 or newer is required.
 - In the root functional API, `ayah` is now a required argument of `findJuz`, `findJuzMetaBySurah`, `findManzil`, `findPage`, `findRubAlHizb` and `findThumunAlHizb` (it used to default to 1 before the `lists` argument). Riwaya entry points and the class keep the default.
 - The Qalun entry exports `QalunLists` instead of `riwayaLists`, like every other entry.
-- `QuranRiwaya` thumun al-hizb methods exist only on Qalun instances at the type level and no longer claim to return `null`.
+- `QuranRiwaya` thumun al-hizb methods exist at the type level only on instances of riwayas that have the data (Warsh, Qalun, Douri and Sousi) and no longer claim to return `null`.
 - `ayahStringSplitter` now checks both ends of a range against the surah (`"2:280-290"` used to pass).
 - `languages` (and the `Lang` type) gained Arabic and ten more languages, so code that builds a `SurahNamesI18n` object needs entries for them.
 - Deprecated, still working until the next major: `findPagebyAyahId` is now `findPageByAyahId`, and `SurahJuzMeta.leftjuz` is now `leftJuz`.
@@ -323,6 +323,7 @@ pnpm check          # format, lint, types, generated files and tests, the same a
 pnpm dev            # tests in watch mode
 pnpm coverage       # tests with a coverage report, fails below 100%
 pnpm build          # dist/ via tsdown
+pnpm check:dist     # load every built entry point and <script> bundle
 pnpm generate       # regenerate the riwaya entry points and the conversion table
 pnpm docs:site      # build the landing page and API reference into _site/
 pnpm verify         # check the data against external sources

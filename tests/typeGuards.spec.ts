@@ -1,8 +1,10 @@
 import { HafsLists as data, HafsMeta as meta } from "../src/lists/HafsLists"
 import {
+  isValidAyahNo,
   isValidHizb,
   isValidJuz,
   isValidManzil,
+  isValidPage,
   isValidRubAlHizb,
   isValidRuku,
   isValidSurah,
@@ -128,6 +130,7 @@ describe(isValidHizb, () => {
       expect(isValidRuku(1, meta)).toBeTruthy()
       expect(isValidRuku(30, meta)).toBeTruthy()
       expect(isValidRuku(60, meta)).toBeTruthy()
+      expect(isValidRuku(meta.numRukus, meta)).toBeTruthy()
     })
 
     it("should return false for invalid ruku numbers", () => {
@@ -163,5 +166,19 @@ describe(isValidHizb, () => {
         expect(isValidManzil(Infinity, meta)).toBeFalsy()
       })
     })
+  })
+})
+
+describe(isValidAyahNo, () => {
+  it("accepts 1 to 286, the length of the longest surah", () => {
+    expect([1, 286].every((x) => isValidAyahNo(x))).toBe(true)
+    expect([0, 287, 1.5, "1", Number.NaN].some((x) => isValidAyahNo(x))).toBe(false)
+  })
+})
+
+describe(isValidPage, () => {
+  it("accepts the pages of the riwaya", () => {
+    expect([1, 604].every((x) => isValidPage(x, meta))).toBe(true)
+    expect([0, 605, 1.5, "1", Number.NaN].some((x) => isValidPage(x, meta))).toBe(false)
   })
 })

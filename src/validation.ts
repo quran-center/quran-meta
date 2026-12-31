@@ -80,6 +80,27 @@ export function checkValidAyahId(ayahId: unknown, meta: QuranMeta): asserts ayah
 }
 
 /**
+ * Throws unless the value is a whole number from 1 to `max`.
+ * For parts that have no public assertion function of their own.
+ *
+ * @param x - The value to check
+ * @param max - The last valid number
+ * @param label - What the number is, for the error message
+ * @throws TypeError If the value is not an integer
+ * @throws RangeError If the value is not between 1 and `max`
+ *
+ * @internal
+ */
+export function checkPartNumber(x: unknown, max: number, label: string): void {
+  if (typeof x !== "number" || !Number.isInteger(x)) {
+    throw new TypeError(`${label} must be an integer`)
+  }
+  if (x < 1 || x > max) {
+    throw new RangeError(`${label} must be between 1 and ${max}`)
+  }
+}
+
+/**
  * Checks if a value is a valid Page number.
  * @param x - The value to check
  * @throws TypeError When the value is not an integer

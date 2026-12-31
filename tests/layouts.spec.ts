@@ -70,6 +70,16 @@ describe.each(layouts)("layout $id", (layout, pages, lines, continued) => {
     }
   })
 
+  it("a page ends mid-ayah exactly when the next page goes on with the same ayah", () => {
+    for (let page = 1; page < pages; page++) {
+      const { endsMidAyah, range } = getPageAyahs(page as Page, layout)
+      const next = getPageAyahs((page + 1) as Page, layout)
+      expect(endsMidAyah).toBe(range[1] === next.range[0])
+      expect(next.startsMidAyah).toBe(endsMidAyah)
+    }
+    expect(getPageAyahs(pages as Page, layout).endsMidAyah).toBe(false)
+  })
+
   it("getAyahMetasForSurah gives the same as getAyahMeta", () => {
     const metas = getAyahMetasForSurah(2, data)
     expect(metas).toEqual(metas.map((_, i) => getAyahMeta(8 + i, data)))

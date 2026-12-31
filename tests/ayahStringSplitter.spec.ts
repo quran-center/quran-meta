@@ -112,6 +112,7 @@ describe("stringNumberSplitter", () => {
   it("returns null for invalid input", () => {
     expect(string2NumberSplitter("invalid")).toBeNull()
     expect(string2NumberSplitter("a:b")).toBeNull()
+    expect(string2NumberSplitter("0:1")).toBeNull()
     expect(string2NumberSplitter("")).toBeNull()
   })
 

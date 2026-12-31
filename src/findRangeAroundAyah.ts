@@ -4,6 +4,7 @@ import { findRukuByAyahId } from "./findRukuByAyahId"
 import { findSurahByAyahId } from "./findSurahByAyahId"
 import type { RiwayaData } from "./lists/types"
 import type { AyahId, AyahRange, Juz, Page, RangeMode, Ruku, Surah } from "./types"
+import { checkValidAyahId } from "./validation"
 
 /**
  * Finds the range of ayahs surrounding a given ayah based on specified mode
@@ -17,6 +18,7 @@ import type { AyahId, AyahRange, Juz, Page, RangeMode, Ruku, Surah } from "./typ
  *   - "all": Returns range covering all ayahs (1 to total number of ayahs)
  * @param data - The Lists object for the riwaya.
  * @returns An array of two numbers representing the start and end ayah IDs of the range [startAyahId, endAyahId]
+ * @throws RangeError If the ayah does not exist. Mode "all" does not look at the ayah.
  *
  * @category Ranges & Iteration
  */
@@ -37,6 +39,7 @@ export function findRangeAroundAyah(ayahId: AyahId, mode: RangeMode, data: Riway
     }
 
     case "ayah": {
+      checkValidAyahId(ayahId, data.meta)
       return [ayahId, ayahId]
     }
 

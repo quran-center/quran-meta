@@ -35,6 +35,14 @@ describe(findRangeAroundSurahAyah, () => {
     expect(() => findRangeAroundSurahAyah(115, 1, "surah", HafsLists)).toThrow()
   })
 
+  it("throws for ayah ids that do not exist", () => {
+    for (const mode of ["ayah", "juz", "page", "ruku", "surah"] as const) {
+      expect(() => findRangeAroundAyah(0, mode, HafsLists)).toThrow(RangeError)
+      expect(() => findRangeAroundAyah(6237, mode, HafsLists)).toThrow(RangeError)
+      expect(() => findRangeAroundAyah(1.5, mode, HafsLists)).toThrow(TypeError)
+    }
+  })
+
   it("should throw error for invalid ayah in non-ayahMode", () => {
     expect(() => findRangeAroundSurahAyah(1, 8, "ayah", HafsLists)).toThrow()
   })

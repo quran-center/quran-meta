@@ -2,21 +2,50 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## v7.1.2-0
+## v7.2.0
 
-[compare changes](https://github.com/quran-center/quran-meta/compare/v7.1.0...v7.1.2-0)
+[compare changes](https://github.com/quran-center/quran-meta/compare/v7.1.0...v7.2.0)
+
+Includes everything from the release candidate 7.1.2-0.
+
+### ⚠️ Upgrade Notes
+
+No exports were removed, but some results and errors differ from 7.1.0:
+
+- Some juz, quarter or ruku boundaries changed in every riwaya except Hafs and Shuba (only rukus in Warsh and Qalun), see Fixes. Stored results that depend on them, such as bookmarks by juz or ruku, may need recalculating.
+- Strict `ayahStringSplitter` (the default) and `string2NumberSplitterStrict` accept exactly one reference. `"2:255abc"`, `"2:1:3"` and `"2:1-2-3"` now throw a `TypeError` instead of ignoring the rest, and `ayahStringSplitter("2:5-0")` throws a `RangeError`. Pass `false` as the second argument of `ayahStringSplitter` to allow extra text.
+- `getRubAlHizb`, `getThumunAlHizb` and `findRangeAroundAyah(id, "ayah")` throw for numbers that do not exist. They used to return results such as juz 0 or juz 31.
+- The `Page` type goes up to 849 (`maxPages`) instead of 604, to cover every layout. The number of pages of the mushaf in use is in `meta.numPages`.
+- `customizeRiwaya` and `validateRiwayaData` reject a `HizbQuarterList` that does not add up to whole hizbs.
 
 ### 🚀 Enhancements
 
-- Derive Douri and Sousi boundaries from KFQC text ([da3cb3e](https://github.com/quran-center/quran-meta/commit/da3cb3e))
-- Enhance ayahStringSplitter to handle additional characters and improve error handling ([a0914f1](https://github.com/quran-center/quran-meta/commit/a0914f1))
-- Add script to derive Douri and Sousi juz and quarter boundaries from KFQC text ([95cf0e2](https://github.com/quran-center/quran-meta/commit/95cf0e2))
-- Add new page layouts for Indo-Pak 16 lines and Madinah 1421 AH ([bcf6b29](https://github.com/quran-center/quran-meta/commit/bcf6b29))
-- Enhance getAyahMetasForSurah to include ThumunAlHizbId and update tests for riwaya names ([c9006f6](https://github.com/quran-center/quran-meta/commit/c9006f6))
+- **Page layouts**: the new `quran-meta/layouts` entry has the 13-line (Qudratullah and Taj Company), 15-line and 16-line Indo-Pak mushafs and the Madinah mushaf of 1421 AH. Use them with `customizeRiwaya`. `findPagesOfAyah` and `getPageAyahs` handle ayahs that run on to the next page ([#35](https://github.com/quran-center/quran-meta/issues/35)).
+- **Reading plans**: `createReadingPlan` splits the Quran, or a range of it, into daily portions of about the same length that end at a page, juz, ruku or any other part. `countPartsInRange` counts how many parts a range covers, with fractions. Both are in every riwaya entry and on `QuranRiwaya`.
+- **Thumun al-hizb for Warsh, Douri and Sousi**, until now only in Qalun: all 480 eighths, `HizbEighthList` and the functions and class methods that go with them.
+- `customizeRiwaya` accepts page lists with pages on which no ayah begins, and the page functions support them.
+- `convertAyah` and `convertAyahSpan` name the unknown riwaya in the error.
 
 ### 🩹 Fixes
 
-- Update README badges for build and test status ([a7b9fd0](https://github.com/quran-center/quran-meta/commit/a7b9fd0))
+- **Douri and Sousi**: 13 juz and 137 quarter starts corrected from the marks in the KFQC text. Many were numbered as in Hafs, for example juz 2 at 2:142 instead of 2:141 ([#56](https://github.com/quran-center/quran-meta/issues/56)).
+- **Bazzi and Qunbul**: the starts of juz 3 and 17 and 26 quarters corrected, for example juz 17 at 21:1 instead of 20:134, as well as the ruku counts of seven surahs.
+- **Rukus** start at the same words as in Hafs in every riwaya. This corrects 238 in Warsh, Douri and Sousi, 58 in Bazzi and Qunbul and 10 in Qalun.
+- `getAyahMetasForSurah` returned the `thumunAlHizbId` of the surah's first ayah for all of its ayahs.
+- `getRubAlHizbMeta` and `getThumunAlHizbMeta` name the quarter or eighth in the error for one that does not exist, not an ayah id.
+- `convertAyah` rejects names such as `"toString"` as a riwaya.
+
+### 📖 Documentation
+
+- [DATA_LICENSES.md](https://github.com/quran-center/quran-meta/blob/master/DATA_LICENSES.md) lists the sources of the data and their terms, and is included in the npm package.
+- The README covers page layouts and reading plans, and has updated badges.
+
+### 🏡 Chore
+
+- CI checks the data against its sources (`pnpm verify`, `pnpm verify:lists`) and fails on any difference that is not recorded with a reason in `accepted-differences.json`.
+- `pnpm check:dist` loads every built entry point and `<script>` bundle, also in CI.
+- More tests for boundary values, page layouts, reading plans and the thumun al-hizb functions.
+- Updated dev dependencies.
 
 ### ❤️ Contributors
 

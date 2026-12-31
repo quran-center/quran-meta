@@ -22,7 +22,7 @@ import { getListsOfRiwaya } from "../src/lists"
 import { HafsLists } from "../src/lists/HafsLists"
 import { QalunLists } from "../src/lists/QalunLists"
 import type { PartType, RiwayaName } from "../src/lists/types"
-import type { QuranMeta } from "../src/types"
+import type { QuranMeta, Surah } from "../src/types"
 
 const riwayas: RiwayaName[] = ["Bazzi", "Douri", "Hafs", "Qalun", "Qunbul", "Shuba", "Sousi", "Warsh"]
 
@@ -62,9 +62,11 @@ describe(ayahsInPart, () => {
     for (const riwaya of riwayas) {
       const data = getListsOfRiwaya(riwaya)
       const all = Array.from({ length: data.meta.numJuzs }, (_, i) => [...ayahsInJuz((i + 1) as never, data)]).flat()
+      const expected = data.SurahList.slice(1, -1).flatMap(([, count], s) =>
+        Array.from({ length: count }, (_, a) => [s + 1, a + 1])
+      )
       expect(all).toHaveLength(data.meta.numAyahs)
-      expect(all[0]).toEqual([1, 1])
-      expect(all.at(-1)).toEqual([114, data.SurahList[114][1]])
+      expect(all).toEqual(expected)
     }
   })
 
@@ -136,11 +138,15 @@ describe(customizeRiwaya, () => {
   })
 
   it("rejects sajdas that are out of order or out of range", () => {
-    for (const SajdaList of [[1000, 500], [0], [6237]]) {
+    for (const SajdaList of [[1000, 500], [500, 500], [0], [6237]]) {
       expect(() => customizeRiwaya(HafsLists, { SajdaList })).toThrow(
         "SajdaList must be ascending ayah ids within range"
       )
     }
+  })
+
+  it("accepts sajdas on the first and last ayah", () => {
+    expect(customizeRiwaya(HafsLists, { SajdaList: [1, 6236] }).meta.numSajdas).toBe(2)
   })
 
   it("reports lists that disagree with the counts in meta", () => {
@@ -178,8 +184,11 @@ describe("surah names", () => {
   it("returns one name with English as the default", () => {
     expect(getSurahName(2)).toEqual(["Al-Baqara", "The Cow"])
     expect(getSurahName(2, surahNamesFr)).toEqual(["Al Baqarah", "La vache"])
-    // @ts-expect-error out-of-range value on purpose
-    expect(() => getSurahName(115)).toThrow(RangeError)
+    expect(getSurahName(1)).toEqual(["Al-Faatiha", "The Opening"])
+    expect(getSurahName(114)).toEqual(["An-Naas", "Mankind"])
+    for (const surah of [0, 115, 1.5]) {
+      expect(() => getSurahName(surah as Surah)).toThrow("Surah must be between 1 and 114")
+    }
   })
 
   it("falls back to English for a table without the surah", () => {
@@ -235,7 +244,7 @@ describe("riwaya entry points", () => {
     expect(hafs.convertAyahSpanTo(1, 7, "Qalun")).toEqual([1, [6, 7]])
   })
 
-  it("expose the thumun al-hizb class methods for Qalun only", () => {
+  it("expose the thumun al-hizb class methods only for riwayas with the data", () => {
     expect(createQalun().getThumunAlHizbMetaByAyahId(1).thumunAlHizbId).toBe(1)
     // @ts-expect-error Hafs has no thumun al-hizb data
     expect(() => hafs.quran.findThumunAlHizbByAyahId(1)).toThrow()

@@ -95,6 +95,32 @@ describe(createReadingPlan, () => {
     expect(max).toBeLessThan(22)
   })
 
+  it("counts a unit that starts on the last ayah of the range", () => {
+    const plan = createReadingPlan({ days: 2, from: 1, to: 8, unit: "surah" }, HafsLists)
+    expect(plan.map((d) => [d.first, d.last])).toEqual([
+      [
+        [1, 1],
+        [1, 7]
+      ],
+      [
+        [2, 1],
+        [2, 1]
+      ]
+    ])
+  })
+
+  it("leaves a unit for every day, also when a longer day would be closer to the average", () => {
+    // Surahs 31 and 32 together are nearer to a third of the pages than 31 alone
+    const [from] = getPartRange("surah", 31, HafsLists)
+    const [, to] = getPartRange("surah", 33, HafsLists)
+    const plan = createReadingPlan({ days: 3, from, to, unit: "surah" }, HafsLists)
+    expect(plan.map((d) => [d.firstPart, d.lastPart])).toEqual([
+      [31, 31],
+      [32, 32],
+      [33, 33]
+    ])
+  })
+
   it("rejects plans that cannot be made", () => {
     for (const days of [0, -1, 1.5, Number.NaN]) {
       expect(() => createReadingPlan({ days }, HafsLists)).toThrow("days must be a positive integer")

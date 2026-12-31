@@ -98,6 +98,7 @@
     "generate": "node scripts/generate-entries.ts && jiti examples/data-check/generate-ayah-map.ts",
     "generate:check": "node scripts/generate-entries.ts --check && jiti examples/data-check/generate-ayah-map.ts --check",
     "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm generate:check && pnpm verify && pnpm verify:lists && pnpm test",
+    "check:dist": "node scripts/check-dist.ts",
     "check:package": "publint --strict && attw --pack . --profile esm-only",
     "size": "node scripts/check-size.ts",
     "docs:api": "typedoc",
