@@ -151,6 +151,7 @@ import { ayahStringSplitter, formatSurahAyah, formatAyahId, surahStringParser } 
 ayahStringSplitter("2:255") // [2, 255]
 ayahStringSplitter("18:1-10") // [18, [1, 10]]
 ayahStringSplitter("2:280-290") // throws RangeError, Al-Baqarah has 286 ayahs
+ayahStringSplitter("2:255abc") // throws TypeError, pass false as second argument to allow extra text
 formatSurahAyah([18, [1, 10]]) // "18:1-10"
 formatAyahId(262) // "2:255"
 surahStringParser("36") // 36

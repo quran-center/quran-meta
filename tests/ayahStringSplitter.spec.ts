@@ -63,6 +63,19 @@ describe("ayaStringSplitter", () => {
     expect(ayahStringSplitter("2:3  ", true, data)).toEqual([2, 3])
     expect(ayahStringSplitter("  7:26-30", true, data)).toEqual([7, [26, 30]])
     expect(ayahStringSplitter("9:5\t", true, data)).toEqual([9, 5])
+    expect(ayahStringSplitter(" 2 : 3 - 4 ", true, data)).toEqual([2, [3, 4]])
+  })
+
+  it.each(["2:255abc", "2x:5", "x2:5", "2:1:3", "2:1-2-3", "2:1-2abc", "2:1.9", "2:1 3", "-2:5", "2:+5"])(
+    "rejects %s in strict mode",
+    (ref) => {
+      expect(() => ayahStringSplitter(ref, true, data)).toThrow(TypeError)
+    }
+  )
+
+  it("rejects a range that ends at 0 in strict mode", () => {
+    expect(() => ayahStringSplitter("2:5-0", true, data)).toThrow(RangeError)
+    expect(ayahStringSplitter("2:5-0", false, data)).toEqual([2, 5])
   })
 })
 

@@ -6,7 +6,7 @@ import { checkValidSurahAyah } from "./validation"
 /**
  * Splits a string representation of Quran reference into surah and ayah components
  * @param str - The string to parse, expected format: "surah:ayah" or "surah:ayahStart-ayahEnd"
- * @param isStrict - If true, enforces strict format checking. Defaults to true. If false, allows for additional characters in the string
+ * @param isStrict - If true, the whole string must be a reference; only whitespace around the numbers is ignored. Defaults to true. If false, allows for additional characters in the string
  * @returns A tuple containing surah number and either a single ayah number or a range [start, end]
  * @throws Error If the string format is invalid
  * @throws Error If surah number is invalid
@@ -35,7 +35,9 @@ export function ayahStringSplitter(str: string, isStrict = true, data: RiwayaDat
   const surah: Surah = surahX
 
   let ayahs: AyahNo | [AyahNo, AyahNo]
-  if (ayahTo) {
+  // Without a range the strict splitter gives NaN and the lenient one 0, so "2:5-0" is only a range in strict mode
+  const hasRange = isStrict ? !Number.isNaN(ayahTo) : Boolean(ayahTo)
+  if (hasRange) {
     checkValidSurahAyah(surah, ayah, data)
     checkValidSurahAyah(surah, ayahTo, data)
     if (ayah > ayahTo) {
@@ -95,7 +97,7 @@ export function string2NumberSplitter(str: string): { ayah?: number; ayahTo?: nu
  *          - surahOrAyah: The surah number
  *          - ayah: The first or only ayah number
  *          - ayahTo: The ending ayah number (if range specified)
- * @throws Error When the input string format is invalid or contains non-numeric values
+ * @throws Error When the input is not exactly one reference, e.g. "2:255abc", "2:1:3" or "2:1-2-3"
  *
  * @example
  * string2NumberSplitterStrict("2:255")    // returns \{ surahOrAyah: 2, ayah: 255, ayahTo: NaN \}
@@ -106,37 +108,20 @@ export function string2NumberSplitter(str: string): { ayah?: number; ayahTo?: nu
 export function string2NumberSplitterStrict(
   str: string
 ): { ayah?: number; ayahTo?: number; surahOrAyah?: number } | null {
-  let [surahStr, ayahsStr] = str.trim().split(":")
-  if (ayahsStr === undefined) {
+  const ref = str.trim()
+  if (!ref.includes(":")) {
     throw new Error("Expected surah:ayah format: " + str)
   }
-  surahStr = surahStr.trim()
-  const surahX = Number.parseInt(surahStr.trim(), 10)
-
-  if (isNaN(surahX)) {
-    throw new TypeError("Error in surah format " + str)
-  }
-  ayahsStr = ayahsStr.trim()
-  if (!ayahsStr) {
+  if (ref.endsWith(":")) {
     throw new Error("Error in data " + str)
   }
 
-  let ayahs: [number] | [number, number]
-  if (ayahsStr.includes("-")) {
-    ayahs = ayahsStr.split("-").map((a) => {
-      const ayahX = Number.parseInt(a, 10)
-      if (isNaN(ayahX)) {
-        throw new TypeError("Error in surah format " + str)
-      }
-      return ayahX
-    }) as [number, number]
-  } else {
-    const ayahX = Number.parseInt(ayahsStr, 10)
-    if (isNaN(ayahX)) {
-      throw new TypeError("Error in surah format " + str)
-    }
-    ayahs = [ayahX, Number.NaN]
+  // Match the whole string: Number.parseInt would accept trailing text such as "255abc"
+  const match = /^(\d+)\s*:\s*(\d+)(?:\s*-\s*(\d+))?$/.exec(ref)
+  if (!match) {
+    throw new TypeError("Error in surah format " + str)
   }
 
-  return { ayah: ayahs[0], ayahTo: ayahs[1], surahOrAyah: surahX }
+  const [, surah, ayah, ayahTo] = match
+  return { ayah: Number(ayah), ayahTo: ayahTo === undefined ? Number.NaN : Number(ayahTo), surahOrAyah: Number(surah) }
 }
