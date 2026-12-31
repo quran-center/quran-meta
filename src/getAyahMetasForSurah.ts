@@ -1,6 +1,6 @@
 import { getAyahMeta } from "./getAyahMeta"
 import type { RiwayaData } from "./lists/types"
-import type { AyahMeta, JuzPart, Surah } from "./types"
+import type { AyahMeta, JuzPart, Surah, ThumunAlHizbId } from "./types"
 import { checkValidSurah } from "./validation"
 
 /**
@@ -16,6 +16,7 @@ import { checkValidSurah } from "./validation"
 export function getAyahMetasForSurah(surahNumber: Surah, data: RiwayaData): AyahMeta[] {
   checkValidSurah(surahNumber, data.meta)
   const { SurahList, SajdaList, PageList, RukuList, JuzList, HizbQuarterList } = data
+  const HizbEighthList = "HizbEighthList" in data ? data.HizbEighthList : undefined
 
   const [
     startAyahId,
@@ -69,6 +70,10 @@ export function getAyahMetasForSurah(surahNumber: Surah, data: RiwayaData): Ayah
       }
     } else {
       meta.isStartOfQuarter = false
+    }
+
+    if (meta.thumunAlHizbId !== undefined && HizbEighthList?.[meta.thumunAlHizbId + 1] === ayahId) {
+      meta.thumunAlHizbId = (meta.thumunAlHizbId + 1) as ThumunAlHizbId
     }
 
     meta.isSajdahAyah = SajdaList.includes(ayahId)

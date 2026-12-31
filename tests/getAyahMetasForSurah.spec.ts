@@ -1,9 +1,10 @@
 import { getAyahMeta, getAyahMetasForSurah } from "../src"
 import { HafsLists } from "../src/lists/HafsLists"
 import type { Surah } from "../src"
-import { getListOfRiwaya } from "../src/lists"
+import { getListsOfRiwaya } from "../src/lists"
+import type { RiwayaName } from "../src/lists/types"
 
-const SurahList = getListOfRiwaya("SurahList")
+const riwayaNames: RiwayaName[] = ["Bazzi", "Douri", "Hafs", "Qalun", "Qunbul", "Shuba", "Sousi", "Warsh"]
 
 describe(getAyahMetasForSurah, () => {
   it("should return correct number of ayahs for Al-Fatiha (surah 1)", () => {
@@ -24,13 +25,12 @@ describe(getAyahMetasForSurah, () => {
     }
   })
 
-  it("should return correct number of ayahs for Al-Fatiha (surah 1)", () => {
+  it.each(riwayaNames)("should match getAyahMeta for every ayah of every surah in %s", (riwaya) => {
+    const data = getListsOfRiwaya(riwaya)
     for (let i = 1 as Surah; i <= 114; i++ as Surah) {
-      const result = getAyahMetasForSurah(i, HafsLists)
-      const [startAyahId, ayahCount] = SurahList[i]
-      for (let id = 1; id <= ayahCount; id++) {
-        expect(result[id - 1]).toEqual(getAyahMeta(id + startAyahId - 1, HafsLists))
-      }
+      const [startAyahId, ayahCount] = data.SurahList[i]
+      const expected = Array.from({ length: ayahCount }, (_, n) => getAyahMeta(startAyahId + n, data))
+      expect(getAyahMetasForSurah(i, data)).toEqual(expected)
     }
   })
 
