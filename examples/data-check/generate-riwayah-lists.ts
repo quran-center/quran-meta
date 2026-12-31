@@ -1,7 +1,7 @@
 /**
  * Generic riwayah lists generator and cross-checker.
  *
- * Generates a lists module (HizbQuarterList, JuzList, ManzilList, PageList,
+ * Generates a lists module (HizbEighthList where the boundary file has it, HizbQuarterList, JuzList, ManzilList, PageList,
  * SajdaList, SurahList, RukuList + `<Name>Meta` / `<Name>Lists`) for
  * src/lists/<Name>Lists.ts from the surahs/ayahs JSON structure used by the
  * quranpedia.net data dumps (data/quranpedia/*.json).
@@ -47,13 +47,13 @@ const scriptRef = "examples/data-check/generate-riwayah-lists.ts"
 
 // ---------- Riwayah registry ----------
 
-type BoundaryListName = "HizbQuarterList" | "JuzList" | "RukuList"
+type BoundaryListName = "HizbEighthList" | "HizbQuarterList" | "JuzList" | "RukuList"
 
 interface RiwayahConfig {
-  /** Corrected juz/quarter boundaries, relative to this script's directory */
+  /** Corrected juz/quarter boundaries and, where known, eighths, relative to this script's directory */
   boundaryFile?: string
   /** Lists that start at the same words as in Hafs, taken from HafsLists instead of the dump */
-  fromHafs?: BoundaryListName[]
+  fromHafs?: Exclude<BoundaryListName, "HizbEighthList">[]
   /** Extra names accepted on the command line */
   aliases?: string[]
   /** The existing src/lists module is canonical - never overwrite it, only cross-check */
@@ -251,10 +251,13 @@ interface GeneratedMeta {
   numRukus: number
   numSajdas: number
   numSurahs: number
+  numThumunAlHizbs?: number
 }
 
 interface Generated {
   lists: {
+    /** Not in the dumps, only set when the boundary file has it */
+    HizbEighthList?: number[]
     HizbQuarterList: number[]
     JuzList: number[]
     ManzilList: number[]
@@ -291,6 +294,7 @@ function buildLists(ayahs: Ayah[], boundaries: Partial<Record<BoundaryListName, 
   const JuzList = boundaries.JuzList ?? boundaryList(ayahs, "juz")
   const ManzilList = boundaryList(ayahs, "manzil")
   const RukuList = boundaries.RukuList ?? boundaryList(ayahs, "ruku")
+  const { HizbEighthList } = boundaries
   const HizbQuarterList = boundaries.HizbQuarterList ?? boundaryList(ayahs, "hizb")
   const SajdaList = ayahs.filter((a) => a.text.includes("۩")).map((a) => a.ayahId)
 
@@ -312,7 +316,7 @@ function buildLists(ayahs: Ayah[], boundaries: Partial<Record<BoundaryListName, 
   SurahList.push([sentinel, 1, 1, 1, "", false])
 
   return {
-    lists: { HizbQuarterList, JuzList, ManzilList, PageList, RukuList, SajdaList, SurahList },
+    lists: { HizbEighthList, HizbQuarterList, JuzList, ManzilList, PageList, RukuList, SajdaList, SurahList },
     meta: {
       numAyahs: ayahs.length,
       numHizbs: (HizbQuarterList.length - 2) / 4,
@@ -322,7 +326,8 @@ function buildLists(ayahs: Ayah[], boundaries: Partial<Record<BoundaryListName, 
       numRubAlHizbs: HizbQuarterList.length - 2,
       numRukus: RukuList.length - 2,
       numSajdas: SajdaList.length,
-      numSurahs: 114
+      numSurahs: 114,
+      ...(HizbEighthList && { numThumunAlHizbs: HizbEighthList.length - 2 })
     }
   }
 }
@@ -351,9 +356,21 @@ function formatSurahRow([start, ayahCount, order, rukuCount, name, isMeccan]: Su
 function renderModule(config: RiwayahConfig, { lists, meta }: Generated): string {
   const { name } = config
   const boundarySource = [
-    config.boundaryFile ? `// Juz and quarter boundaries: examples/data-check/${config.boundaryFile}\n` : "",
+    config.boundaryFile ? `// Juz, quarter and eighth boundaries: examples/data-check/${config.boundaryFile}\n` : "",
     config.fromHafs ? `// Taken from Hafs by text, not by ayah number: ${config.fromHafs.join(", ")}\n` : ""
   ].join("")
+  const eighths = lists.HizbEighthList
+    ? `
+// ------------------ Hizb Eighth (thumun-ul-Hizb) Data ---------------------
+
+export const HizbEighthList: AyahId[] = [
+${formatNumbers(lists.HizbEighthList)}
+]
+
+`
+    : `// Note: ${name} has no HizbEighthList (thumun al-hizb) - no verified source data is available for it.
+
+`
   const surahRows = lists.SurahList.map((row, i) => {
     const comment = i === 0 ? " // This value is not used, but is here to make the array 1-indexed" : ""
     const comma = i === lists.SurahList.length - 1 ? "" : ","
@@ -365,9 +382,7 @@ import type { FixedArray } from "../ts-utils"
 import type { Riwayas } from "./types"
 
 // Lists generated from examples/data-check/${config.dataFile} by ${scriptRef}
-${boundarySource}// Note: ${name} has no HizbEighthList (thumun al-hizb) - no verified source data is available for it.
-
-// ------------------ Hizb Quarter (Rub-ul-Hizb) Data ---------------------
+${boundarySource}${eighths}// ------------------ Hizb Quarter (Rub-ul-Hizb) Data ---------------------
 
 export const HizbQuarterList: AyahId[] = [
 ${formatNumbers(lists.HizbQuarterList)}
@@ -413,14 +428,14 @@ export const ${name}Meta: QuranMeta = {
   numJuzs: ${meta.numJuzs},
   numHizbs: ${meta.numHizbs},
   numRubAlHizbs: ${meta.numRubAlHizbs},
-  numThumunAlHizbs: 0, // ${name} doesn't have Thumun al-Hizb data
+  numThumunAlHizbs: ${meta.numThumunAlHizbs ?? `0, // ${name} doesn't have Thumun al-Hizb data`}${meta.numThumunAlHizbs ? "," : ""}
   numRubsInJuz: 8,
   numSajdas: ${meta.numSajdas},
   numRukus: ${meta.numRukus},
   numManzils: ${meta.numManzils}
 } as const
 
-export const ${name}Lists: Riwayas["${name}"] = {
+export const ${name}Lists: Riwayas["${name}"] = {${lists.HizbEighthList ? "\n  HizbEighthList," : ""}
   HizbQuarterList,
   JuzList,
   ManzilList,
@@ -436,6 +451,7 @@ export const ${name}Lists: Riwayas["${name}"] = {
 // ---------- Cross-check against the existing src/lists module ----------
 
 interface ExistingLists {
+  HizbEighthList?: readonly number[]
   HizbQuarterList: readonly number[]
   JuzList: readonly number[]
   ManzilList: readonly number[]
@@ -469,6 +485,10 @@ async function checkAgainstExisting(config: RiwayahConfig, generated: Generated)
     diffNumberList(group, listName, generated.lists[listName], existing[listName])
   }
 
+  if (generated.lists.HizbEighthList) {
+    diffNumberList(group, "HizbEighthList", generated.lists.HizbEighthList, existing.HizbEighthList ?? [])
+  }
+
   // SurahList: startAyahId / ayahCount / revelationOrder / rukuCount / isMeccan
   // must match; name differences (spelling/diacritics) are warnings only.
   for (let s = 0; s < generated.lists.SurahList.length; s++) {
@@ -494,7 +514,7 @@ async function checkAgainstExisting(config: RiwayahConfig, generated: Generated)
     }
   }
 
-  // Meta counts (numThumunAlHizbs is not derivable from this data source - skipped)
+  // Meta counts (numThumunAlHizbs only where the boundary file has eighths)
   for (const [key, value] of Object.entries(generated.meta)) {
     if (existing.meta[key] !== value) {
       reportMismatch(group, `meta.${key}`, String(existing.meta[key]), String(value))
@@ -550,15 +570,16 @@ async function main(): Promise<void> {
     let generated: Generated
     try {
       const boundaries = config.boundaryFile
-        ? (JSON.parse(readFileSync(join(here, config.boundaryFile), "utf8")) as {
-            HizbQuarterList: number[]
-            JuzList: number[]
-          })
+        ? (JSON.parse(readFileSync(join(here, config.boundaryFile), "utf8")) as Record<
+            "HizbEighthList" | "HizbQuarterList" | "JuzList",
+            number[]
+          >)
         : undefined
       const fromHafs = Object.fromEntries(
         (config.fromHafs ?? []).map((listName) => [listName, mapBoundaries(HafsLists[listName], "Hafs", config.name)])
       )
       generated = buildLists(loadAyahs(join(here, config.dataFile)), {
+        HizbEighthList: boundaries?.HizbEighthList,
         HizbQuarterList: boundaries?.HizbQuarterList,
         JuzList: boundaries?.JuzList,
         ...fromHafs

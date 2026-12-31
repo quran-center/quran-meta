@@ -49,7 +49,10 @@ import type {
   SurahInfo,
   SurahJuzMeta,
   SurahListType,
-  SurahMeta
+  SurahMeta,
+  ThumunAlHizb,
+  ThumunAlHizbId,
+  ThumunAlHizbMeta
 } from "./types"
 import { QuranRiwaya } from "./QuranRiwaya"
 import { convertAyah as _convertAyah, convertAyahSpan as _convertAyahSpan } from "./convert/convertAyah"
@@ -81,6 +84,8 @@ import { findRubAlHizbByAyahId as _findRubAlHizbByAyahId } from "./findRubAlHizb
 import { findRukuByAyahId as _findRukuByAyahId } from "./findRukuByAyahId"
 import { findSurahAyahByAyahId as _findSurahAyahByAyahId } from "./findSurahAyahByAyahId"
 import { findSurahByAyahId as _findSurahByAyahId } from "./findSurahByAyahId"
+import { findThumunAlHizb as _findThumunAlHizb } from "./findThumunAlHizb"
+import { findThumunAlHizbByAyahId as _findThumunAlHizbByAyahId } from "./findThumunAlHizbByAyahId"
 import { formatAyahId as _formatAyahId } from "./formatSurahAyah"
 import { getAyahCountInSurah as _getAyahCountInSurah } from "./getAyahCountInSurah"
 import { getAyahMeta as _getAyahMeta } from "./getAyahMeta"
@@ -94,6 +99,9 @@ import { getRubAlHizbMetaByAyahId as _getRubAlHizbMetaByAyahId } from "./getRubA
 import { getRukuMeta as _getRukuMeta } from "./getRukuMeta"
 import { getSurahInfo as _getSurahInfo } from "./getSurahInfo"
 import { getSurahMeta as _getSurahMeta } from "./getSurahMeta"
+import { getThumunAlHizbByAyahId as _getThumunAlHizbByAyahId } from "./getThumunAlHizbByAyahId"
+import { getThumunAlHizbMeta as _getThumunAlHizbMeta } from "./getThumunAlHizbMeta"
+import { getThumunAlHizbMetaByAyahId as _getThumunAlHizbMetaByAyahId } from "./getThumunAlHizbMetaByAyahId"
 import { isAyahJuzFirst as _isAyahJuzFirst } from "./isAyahJuzFirst"
 import { isAyahPageFirst as _isAyahPageFirst } from "./isAyahPageFirst"
 import { isSurahAyahJuzFirst as _isSurahAyahJuzFirst } from "./isSurahAyahJuzFirst"
@@ -131,6 +139,7 @@ export type { AyahStepOptions } from "./nextAyah"
 export type { PartBlock } from "./lists/getList"
 export type { PartType, RiwayaName } from "./lists/types"
 export { getRubAlHizb } from "./getRubAlHizb"
+export { getThumunAlHizb } from "./getThumunAlHizb"
 export { isValidAyahNo } from "./typeGuards"
 export { string2NumberSplitter, string2NumberSplitterStrict } from "./ayahStringSplitter"
 export { formatSurahAyah } from "./formatSurahAyah"
@@ -140,6 +149,7 @@ export { SousiLists } from "./lists/SousiLists"
 export const meta: QuranMeta = SousiLists.meta
 
 export const HizbQuarterList: AyahId[] = SousiLists.HizbQuarterList
+export const HizbEighthList: AyahId[] = SousiLists.HizbEighthList
 export const JuzList: AyahId[] = SousiLists.JuzList
 export const ManzilList: AyahId[] = SousiLists.ManzilList
 export const PageList: AyahId[] = SousiLists.PageList
@@ -414,6 +424,33 @@ export function getRubAlHizbMeta(quarterIndex: RubAlHizbId): RubAlHizbMeta {
 /** Returns the rub' al-hizb containing an ayah id, with its first and last ayah */
 export function getRubAlHizbMetaByAyahId(ayahId: AyahId): RubAlHizbMeta {
   return _getRubAlHizbMetaByAyahId(ayahId, SousiLists)
+}
+
+// ==================== Thumun al-hizb ====================
+
+/** Returns the thumun al-hizb (eighth) of `surah:ayah` */
+export function findThumunAlHizb(surah: Surah, ayah: AyahNo = 1): ThumunAlHizbId {
+  return _findThumunAlHizb(surah, ayah, SousiLists)
+}
+
+/** Returns the thumun al-hizb (eighth) of an ayah id */
+export function findThumunAlHizbByAyahId(ayahId: AyahId): ThumunAlHizbId {
+  return _findThumunAlHizbByAyahId(ayahId, SousiLists)
+}
+
+/** Returns juz, hizb, quarter and eighth numbers of an ayah id */
+export function getThumunAlHizbByAyahId(ayahId: AyahId): ThumunAlHizb {
+  return _getThumunAlHizbByAyahId(ayahId, SousiLists)
+}
+
+/** Returns the first and last ayah of a thumun al-hizb */
+export function getThumunAlHizbMeta(eighthIndex: ThumunAlHizbId): ThumunAlHizbMeta {
+  return _getThumunAlHizbMeta(eighthIndex, SousiLists)
+}
+
+/** Returns the thumun al-hizb containing an ayah id, with its first and last ayah */
+export function getThumunAlHizbMetaByAyahId(ayahId: AyahId): ThumunAlHizbMeta {
+  return _getThumunAlHizbMetaByAyahId(ayahId, SousiLists)
 }
 
 // ==================== Ranges and iteration ====================

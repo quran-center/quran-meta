@@ -10,7 +10,7 @@ const partCount = (list: readonly unknown[] | undefined): number => (list ? list
 /**
  * Checks a riwaya data object for structural problems: boundary lists that are not
  * ascending, do not start at ayah 1, do not end right after the last ayah, or whose
- * length does not match the counts in `meta`.
+ * length does not match the counts in `meta`, and quarters that do not add up to whole hizbs.
  *
  * Use it to check your own data before passing it to `QuranRiwaya.create` or the
  * functional API.
@@ -69,6 +69,9 @@ export function validateRiwayaData(data: RiwayaData): string[] {
   checkBoundaries("ManzilList", data.ManzilList, meta.numManzils)
   checkBoundaries("PageList", data.PageList, meta.numPages)
   checkBoundaries("HizbQuarterList", data.HizbQuarterList, meta.numRubAlHizbs)
+  if (data.HizbQuarterList.length >= 2 && (data.HizbQuarterList.length - 2) % 4 !== 0) {
+    problems.push(`HizbQuarterList has ${data.HizbQuarterList.length - 2} entries, which is not a multiple of 4`)
+  }
   checkBoundaries("RukuList", data.RukuList, meta.numRukus)
   checkBoundaries("HizbEighthList", "HizbEighthList" in data ? data.HizbEighthList : undefined, meta.numThumunAlHizbs)
 

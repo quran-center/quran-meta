@@ -438,7 +438,7 @@ export class QuranRiwaya<R extends RiwayaName = "Hafs"> {
   }
 
   // ==================== ThumunAlHizb Methods ====================
-  // Only riwayas with thumun al-hizb data (Qalun) have these methods; calling them on
+  // Only riwayas with thumun al-hizb data (Warsh, Qalun, Douri, Sousi) have these methods; calling them on
   // another riwaya is a type error.
 
   /**

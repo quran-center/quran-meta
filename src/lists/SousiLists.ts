@@ -3,12 +3,15 @@ import type { FixedArray } from "../ts-utils"
 import type { Riwayas } from "./types"
 import { DouriLists } from "./DouriLists"
 
-// Sousi and Douri (both narrate from Abu 'Amr) have identical SurahList, JuzList, HizbQuarterList, ManzilList, PageList, RukuList, SajdaList.
+// Sousi and Douri (both narrate from Abu 'Amr) have identical SurahList, JuzList, HizbQuarterList, HizbEighthList, ManzilList, PageList, RukuList, SajdaList.
 // They are shared instead of duplicated; `pnpm verify:lists` still checks them against
 // the Sousi source data.
 
 // Lists generated from examples/data-check/data/quranpedia/sousi-data.json by examples/data-check/generate-riwayah-lists.ts
-// Note: Sousi has no HizbEighthList (thumun al-hizb) - no verified source data is available for it.
+
+// ------------------ Hizb Eighth (thumun-ul-Hizb) Data ---------------------
+
+export const HizbEighthList: AyahId[] = DouriLists.HizbEighthList
 
 // ------------------ Hizb Quarter (Rub-ul-Hizb) Data ---------------------
 
@@ -44,7 +47,7 @@ export const SousiMeta: QuranMeta = {
   numJuzs: 30,
   numHizbs: 60,
   numRubAlHizbs: 240,
-  numThumunAlHizbs: 0, // Sousi doesn't have Thumun al-Hizb data
+  numThumunAlHizbs: 480,
   numRubsInJuz: 8,
   numSajdas: 15,
   numRukus: 556,
@@ -52,6 +55,7 @@ export const SousiMeta: QuranMeta = {
 } as const
 
 export const SousiLists: Riwayas["Sousi"] = {
+  HizbEighthList,
   HizbQuarterList,
   JuzList,
   ManzilList,

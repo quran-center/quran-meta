@@ -7,7 +7,7 @@
     }
   },
   "KFQC Hafs": {
-    "reason": "newer KFQC editions start juz 4 at 3:92 and juz 11 at 9:94 (issue #39), and break some pages at another ayah",
+    "reason": "newer KFQC editions start juz 4 at 3:92 and juz 11 at 9:94 (issue #39), quarter 106 at 15:49, and break some pages at another ayah",
     "differences": {
       "juz of 3:92": "3 (source: 4)",
       "page of 5:77": "121 (source: 120)",
@@ -15,7 +15,8 @@
       "page of 5:90": "123 (source: 122)",
       "page of 6:131": "144 (source: 145)",
       "juz of 9:93": "11 (source: 10)",
-      "۞ at quarter 106, 15:50": "true (source: false)",
+      "۞ at 15:49": "false (source: true)",
+      "۞ at 15:50": "true (source: false)",
       "page of 55:17": "532 (source: 531)",
       "page of 55:18": "532 (source: 531)",
       "page of 55:41": "533 (source: 532)",
@@ -71,18 +72,31 @@
     }
   },
   "KFQC Qalun": {
-    "reason": "under review: KFQC has no ۞ at these quarter starts. For quarters 153, 169 and 186 it is at 27:61, 33:35 and 39:51 instead",
+    "reason": "under review: KFQC has no ۞ at 16 of the eighths, 6 of which are quarters (153, 169, 186, 214, 224, 235), and has a ۞ at 27:61, 33:35 and 39:51 instead of quarters 153, 169 and 186",
     "differences": {
-      "۞ at quarter 153, 27:58": "true (source: false)",
-      "۞ at quarter 169, 33:31": "true (source: false)",
-      "۞ at quarter 186, 39:50": "true (source: false)",
-      "۞ at quarter 214, 55:59": "true (source: false)",
-      "۞ at quarter 224, 65:12": "true (source: false)",
-      "۞ at quarter 235, 81:15": "true (source: false)"
+      "۞ at 2:234": "true (source: false)",
+      "۞ at 3:26": "true (source: false)",
+      "۞ at 18:82": "true (source: false)",
+      "۞ at 27:58": "true (source: false)",
+      "۞ at 27:61": "false (source: true)",
+      "۞ at 33:13": "true (source: false)",
+      "۞ at 33:31": "true (source: false)",
+      "۞ at 33:35": "false (source: true)",
+      "۞ at 33:72": "true (source: false)",
+      "۞ at 36:76": "true (source: false)",
+      "۞ at 39:50": "true (source: false)",
+      "۞ at 39:51": "false (source: true)",
+      "۞ at 44:48": "true (source: false)",
+      "۞ at 55:59": "true (source: false)",
+      "۞ at 65:12": "true (source: false)",
+      "۞ at 72:18": "true (source: false)",
+      "۞ at 80:33": "true (source: false)",
+      "۞ at 81:15": "true (source: false)",
+      "۞ at 83:7": "true (source: false)"
     }
   },
   "KFQC Douri": {
-    "reason": "the jozz field changes where the text has no ۞, see derive-douri-boundaries.ts",
+    "reason": "the jozz field changes where the text has no ۞, see derive-eighths.ts",
     "differences": {
       "juz of 9:93": "10 (source: 11)",
       "juz of 9:94": "10 (source: 11)",
@@ -94,7 +108,7 @@
     }
   },
   "KFQC Sousi": {
-    "reason": "the jozz field changes where the text has no ۞, see derive-douri-boundaries.ts",
+    "reason": "the jozz field changes where the text has no ۞, see derive-eighths.ts",
     "differences": {
       "juz of 9:93": "10 (source: 11)",
       "juz of 9:94": "10 (source: 11)",
@@ -106,9 +120,10 @@
     }
   },
   "KFQC Shuba": {
-    "reason": "quarter 106 starts at 15:50 in Tanzil, AlQuran Cloud and Quran API; KFQC has the ۞ at another ayah",
+    "reason": "quarter 106 starts at 15:50 in Tanzil, AlQuran Cloud and Quran API; KFQC has the ۞ at 15:49",
     "differences": {
-      "۞ at quarter 106, 15:50": "true (source: false)"
+      "۞ at 15:49": "false (source: true)",
+      "۞ at 15:50": "true (source: false)"
     }
   },
   "quranpedia Hafs": {
@@ -295,6 +310,13 @@
       "JuzList[23]": "3727 (source: 3728)",
       "JuzList[24]": "4081 (source: 4082)",
       "JuzList[25]": "4252 (source: 4253)"
+    }
+  },
+  "Muhammadi mushaf Warsh": {
+    "reason": "the KFQC Warsh text has the ۞ one ayah later, at 2:226 and 7:200",
+    "differences": {
+      "eighth 28": "2:226 (source: 2:225)",
+      "eighth 140": "7:200 (source: 7:199)"
     }
   }
 }

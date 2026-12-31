@@ -18,7 +18,7 @@ A lot of care has gone into making the data correct. It is cross-checked against
 ## Features
 
 - **Eight riwayas**: Hafs, Shuba, Warsh, Qalun, Douri, Sousi, Bazzi and Qunbul, each with its own tree-shakeable entry point.
-- **Every division of the mushaf**: juz, hizb, rub' al-hizb, thumun al-hizb (Qalun), pages, rukus, manzils and sajdas.
+- **Every division of the mushaf**: juz, hizb, rub' al-hizb, thumun al-hizb (Warsh, Qalun, Douri, Sousi), pages, rukus, manzils and sajdas.
 - **Riwaya conversion**: find the ayah in Warsh that holds the text of Hafs 2:255, and the other way round.
 - **Iteration**: walk every ayah of a page, juz, ruku or any other part.
 - **Parsing and formatting**: `"2:255"` and `"1:1-7"` to tuples and back.
@@ -91,7 +91,7 @@ const warsh = getListsOfRiwaya("Warsh")
 findJuz(2, 142, warsh)
 
 const qalun = QuranRiwaya.create(getListsOfRiwaya("Qalun"))
-qalun.findThumunAlHizb(2, 1) // thumun al-hizb is Qalun-only, other riwayas get a type error
+qalun.findThumunAlHizb(2, 1) // Warsh, Qalun, Douri and Sousi only, other riwayas get a type error
 ```
 
 ## Supported riwayas
@@ -107,7 +107,7 @@ qalun.findThumunAlHizb(2, 1) // thumun al-hizb is Qalun-only, other riwayas get 
 | Bazzi  | Ibn Kathir           | `quran-meta/bazzi`  | 6221  | 15     |
 | Qunbul | Ibn Kathir           | `quran-meta/qunbul` | 6221  | 15     |
 
-All riwayas have surah, juz, hizb, rub' al-hizb, page, ruku, manzil and sajda data. Qalun also has thumun al-hizb (480 eighths). See [VisualQuran](https://visualquran.com/riwayas) for background on the riwayas.
+All riwayas have surah, juz, hizb, rub' al-hizb, page, ruku, manzil and sajda data. Warsh, Qalun, Douri and Sousi also have thumun al-hizb (480 eighths). See [VisualQuran](https://visualquran.com/riwayas) for background on the riwayas.
 
 ## Guide
 
@@ -241,7 +241,7 @@ The full reference is at **[quran-center.github.io/quran-meta/docs](https://qura
 - **Juz**: one of 30 parts of roughly equal length. [More](https://en.wikipedia.org/wiki/Juz%27)
 - **Hizb**: half a juz, 60 in total.
 - **Rub' al-hizb (maqra)**: a quarter of a hizb, 240 in total, marked in most mushafs with **۞**. [More](https://en.wikipedia.org/wiki/Rub_el_Hizb)
-- **Thumun al-hizb**: an eighth of a hizb, 480 in total, used in North African mushafs. Qalun is the riwaya with this data here.
+- **Thumun al-hizb**: an eighth of a hizb, 480 in total, used in North African mushafs. Available here for Warsh, Qalun, Douri and Sousi.
 - **Manzil**: one of 7 portions for reading the Quran in a week. [More](https://en.wikipedia.org/wiki/Manzil)
 - **Page**: a page of the mushaf. The built-in data follows the 604-page Madinah mushaf for each riwaya.
 - **Sajdah**: an ayah of prostration. Hafs has 15.
@@ -264,6 +264,7 @@ The lists are generated from one source and checked against the others; where th
 - `shubaData_v2-0.json`: [KFGQPC Shuba font data](https://download.qurancomplex.gov.sa/resources_dev/UthmanicShuba_v2-0.zip)
 - `warshData_v2-1.json`: [KFGQPC Warsh font data](https://download.qurancomplex.gov.sa/resources_dev/UthmanicWarsh_v2-1.zip)
 - `data/quranpedia/*.json`: [quranpedia.net](https://quranpedia.net) dumps for all eight riwayas, the source of the generated lists in `src/lists/`
+- `muhammadi-eighths.json`: eighths of the Moroccan Muhammadi mushaf (Warsh), from [nuralhifz-data](https://github.com/smartmaker-devs/nuralhifz-data) (CC BY 4.0)
 
 KFQC publishes no data for Bazzi and Qunbul, so their lists are checked against each other (both are from Ibn Kathir and must match). The licence terms of each source are in [DATA_LICENSES.md](DATA_LICENSES.md).
 

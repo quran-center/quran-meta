@@ -9,7 +9,7 @@ import { checkValidSurah } from "./validation"
  *
  * @param surah - The Surah (chapter) number.
  * @param ayah - The Ayah (verse) number.
- * @param data - The Lists object of a riwaya that has thumun al-hizb data (Qalun).
+ * @param data - The Lists object of a riwaya that has thumun al-hizb data (Warsh, Qalun, Douri, Sousi).
  * @returns The thumun al-hizb number, 1 to 480.
  *
  * @category Hizb

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import boundaries from "../examples/data-check/data/warsh-boundaries.json"
 import { findJuz, findJuzByAyahId, findRubAlHizbByAyahId, getJuzMeta } from "../src/warsh"
 import {
+  HizbEighthList,
   HizbQuarterList,
   JuzList,
   ManzilList,
@@ -90,7 +91,8 @@ describe("WarshMeta Validation", () => {
     expect(WarshMeta.numRukus).toBe(calculated)
   })
 
-  test("numThumunAlHizbs should be 0 for Warsh (no thumun al-hizb data)", () => {
-    expect(WarshMeta.numThumunAlHizbs).toBe(0)
+  test("numThumunAlHizbs should match HizbEighthList", () => {
+    expect(WarshMeta.numThumunAlHizbs).toBe(HizbEighthList.length - 2)
+    expect(WarshMeta.numThumunAlHizbs).toBe(480)
   })
 })

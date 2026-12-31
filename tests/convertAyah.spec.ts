@@ -15,6 +15,15 @@ describe(convertAyah, () => {
     }
   })
 
+  it.each(["Foo", "hafs", "toString"])("rejects the unknown riwaya %s", (name) => {
+    const unknown = name as RiwayaName
+    const message = `Unknown riwaya: ${name}`
+    expect(() => convertAyah(2, 1, unknown, "Hafs")).toThrow(message)
+    expect(() => convertAyah(2, 1, "Hafs", unknown)).toThrow(message)
+    expect(() => convertAyah(2, 1, unknown, unknown)).toThrow(message)
+    expect(() => convertAyahSpan(2, 1, "Warsh", unknown)).toThrow(message)
+  })
+
   it("handles الم at the start of Al-Baqarah", () => {
     expect(convertAyah(2, 1, "Hafs", "Warsh")).toEqual([2, 1])
     expect(convertAyah(2, 2, "Hafs", "Warsh")).toEqual([2, 1])

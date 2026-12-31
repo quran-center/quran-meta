@@ -19,6 +19,10 @@ function boundaries(riwaya: RiwayaName, surah: number): readonly Boundary[] {
   if (cached) {
     return cached
   }
+  // Object.hasOwn, so that inherited names such as "toString" are rejected too
+  if (riwaya !== "Hafs" && !Object.hasOwn(ayahBoundaryDiffs, riwaya)) {
+    throw new Error(`Unknown riwaya: ${riwaya}`)
+  }
 
   const hafs: Boundary[] = Array.from({ length: hafsAyahCounts[surah] }, (_, i) => [i + 1, 0] as const)
   const diff = riwaya === "Hafs" ? undefined : ayahBoundaryDiffs[riwaya][surah]
@@ -71,6 +75,7 @@ function startOf(surah: Surah, ayah: AyahNo, from: RiwayaName): { list: readonly
  * @param to - Riwaya to convert to
  * @returns The `[surah, ayah]` in the `to` riwaya
  * @throws RangeError If the surah or ayah does not exist in the `from` riwaya
+ * @throws Error If `from` or `to` is not a known riwaya
  *
  * @example
  * ```ts
@@ -102,6 +107,7 @@ export function convertAyah(surah: Surah, ayah: AyahNo, from: RiwayaName, to: Ri
  * @param to - Riwaya to convert to
  * @returns `[surah, ayah]` or `[surah, [firstAyah, lastAyah]]` in the `to` riwaya
  * @throws RangeError If the surah or ayah does not exist in the `from` riwaya
+ * @throws Error If `from` or `to` is not a known riwaya
  *
  * @example
  * ```ts

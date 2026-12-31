@@ -21,13 +21,13 @@ console.log(`Ayah 1 metadata:`, {
   juz: ayahMeta.juz,
   page: ayahMeta.page,
   surah: ayahMeta.surah,
-  thumunAlHizbId: ayahMeta.thumunAlHizbId // Only available in Qalun!
+  thumunAlHizbId: ayahMeta.thumunAlHizbId // Only for Warsh, Qalun, Douri and Sousi
 })
 
 const juz = findJuz(1, 1)
 console.log(`Surah 1, Ayah 1 is in Juz: ${juz}`)
 
-// Qalun-specific: ThumunAlHizb functions
+// ThumunAlHizb functions (also in Warsh, Douri and Sousi)
 const thumun = findThumunAlHizb(1, 1)
 console.log(`Surah 1, Ayah 1 is in Thumun: ${thumun}`)
 
@@ -50,4 +50,4 @@ console.log("\n=== Benefits ===")
 console.log("✅ Zero configuration - works immediately")
 console.log("✅ Tree-shakeable - only Qalun data bundled")
 console.log("✅ TypeScript support - full type safety")
-console.log("✅ ThumunAlHizb functions available (Qalun-specific)")
+console.log("✅ ThumunAlHizb functions available")

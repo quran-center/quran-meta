@@ -16,8 +16,18 @@ import { checkQalun } from "./Qalun"
 import { checkShuba } from "./Shuba"
 import { checkSousi } from "./Sousi"
 import { checkWarsh } from "./Warsh"
+import { checkMuhammadi } from "./Warsh/checkMuhammadi"
 
-const groups = [...checkHafs(), checkQalun(), checkWarsh(), checkDouri(), checkSousi(), checkShuba(), checkBazzi()]
+const groups = [
+  ...checkHafs(),
+  checkQalun(),
+  checkWarsh(),
+  checkMuhammadi(),
+  checkDouri(),
+  checkSousi(),
+  checkShuba(),
+  checkBazzi()
+]
 
 if (!finishChecks(groups, process.argv.includes("--accept"))) {
   process.exitCode = 1

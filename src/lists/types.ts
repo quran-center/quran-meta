@@ -18,13 +18,13 @@ export type AllListsNames = keyof Omit<RiwayaFullData, "meta">
 
 export interface MissingListsPerRiwaya {
   Bazzi: ["HizbEighthList"]
-  Douri: ["HizbEighthList"]
+  Douri: []
   Hafs: ["HizbEighthList"]
   Qalun: []
   Qunbul: ["HizbEighthList"]
   Shuba: ["HizbEighthList"]
-  Sousi: ["HizbEighthList"]
-  Warsh: ["HizbEighthList"]
+  Sousi: []
+  Warsh: []
 }
 export type Riwayas = {
   [k in RiwayaName]: Omit<RiwayaFullData, MissingListsPerRiwaya[k][number]> & { meta: QuranMeta }

@@ -30,7 +30,7 @@ export const numRubsInJuz = 8
  * - 30 juzs (parts)
  * - 60 hizbs (sections)
  * - 240 rub al-hizbs (quarters)
- * - 0 thumun al-hizbs (eighths) - not used in Hafs
+ * - 0 thumun al-hizbs (eighths) - no data for Hafs
  * - 15 sajdas (prostrations)
  * - 556 rukus
  * - 7 manzils
@@ -92,7 +92,7 @@ export interface QuranMeta {
   numHizbs: number
   /** Total number of rub al-hizbs (quarters) - always 240 */
   numRubAlHizbs: number
-  /** Total number of thumun al-hizbs (eighths) - 0 for Hafs, 480 for Qalun */
+  /** Total number of thumun al-hizbs (eighths) - 480 for Warsh, Qalun, Douri and Sousi, 0 for the others */
   numThumunAlHizbs: number
   /** Number of rubs (quarters) in each juz - always 8 */
   numRubsInJuz: number
@@ -135,9 +135,8 @@ export type AyahNo = NumericRange<1, typeof maxAyahsInSurah>
  * Uses 1-based indexing where 1 is the first thumun al-hizb.
  *
  * @remarks
- * - Hafs: 0 ThumunAlHizbs (not supported)
- * - Qalun: 480 ThumunAlHizbs
- * - Warsh: 0 ThumunAlHizbs (no verified source data)
+ * - Warsh, Qalun, Douri, Sousi: 480 ThumunAlHizbs
+ * - Hafs, Shuba, Bazzi, Qunbul: 0 ThumunAlHizbs (no source data)
  */
 export type ThumunAlHizbId = NumericRange<1, 480>
 /**

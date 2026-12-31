@@ -51,6 +51,8 @@ export function checkKFQCData(
   const group = `${source} ${riwaya}`
   expectSame(group, "number of ayahs", quran.meta.numAyahs, data.length)
 
+  const { lists } = quran
+  const partStarts = new Set("HizbEighthList" in lists ? lists.HizbEighthList : lists.HizbQuarterList)
   const ayahCount = Math.min(data.length, quran.meta.numAyahs)
   for (let ayahId: AyahId = 1; ayahId <= ayahCount; ayahId++) {
     const ours = quran.getAyahMeta(ayahId)
@@ -70,10 +72,12 @@ export function checkKFQCData(
     }
     if (marks) {
       expectSame(group, `sajdah at ${ref}`, ours.isSajdahAyah, kfqc.aya_text.includes("۩"))
-      // The mark is left out where a quarter starts at the first ayah of a surah. Riwayas with
-      // marked eighths have a ۞ inside quarters too, so only quarter starts can be checked.
-      if (ours.isStartOfQuarter && ours.ayah !== 1) {
-        expectSame(group, `۞ at quarter ${ours.rubAlHizbId}, ${ref}`, true, kfqc.aya_text.includes("۞"))
+      // ۞ marks the eighths where the riwaya has them and the quarters elsewhere. It is left out
+      // where a part starts at the first ayah of a surah.
+      const isStart = partStarts.has(ayahId)
+      const isMarked = kfqc.aya_text.includes("۞")
+      if (isMarked || ours.ayah !== 1) {
+        expectSame(group, `۞ at ${ref}`, isStart, isMarked)
       }
     }
     if (ours.ayah === 1) {

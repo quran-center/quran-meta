@@ -1,20 +1,22 @@
 /**
- * Derives the Douri and Sousi juz and quarter boundaries from the ۞ marks in the KFQC text and
- * writes data/douri-boundaries.json.
+ * Derives the eighths (thumun al-hizb) of Warsh, Douri and Sousi, and the juz and quarters of
+ * Douri and Sousi, from the ۞ marks in the KFQC text. Writes data/douri-boundaries.json and the
+ * HizbEighthList of data/warsh-boundaries.json.
  *
- * The quranpedia dumps number these boundaries with Hafs ayah numbers (issue #56), so they cannot
- * be used. The KFQC text marks every eighth of a hizb with ۞, except the eighths that start at the
+ * The quranpedia dumps have no eighths and number the quarters with Hafs ayah numbers (issue
+ * #56). The KFQC text marks every eighth of a hizb with ۞, except the eighths that start at the
  * first ayah of a surah. A juz has 16 eighths, so per juz:
  *
- *  - the juz start and every ۞ are eighth starts
+ *  - the juz start and every ۞ are eighth starts. Where a ۞ is inside an ayah, the ayah that
+ *    contains it starts the eighth
  *  - surah starts fill up the rest. Where there are more surah starts than gaps, the most even
  *    split (by letters) wins, with a small preference for quarters that start where they do in Hafs
  *  - every second eighth is a quarter
  *
- * The same procedure on the KFQC Warsh text has to reproduce the published Warsh quarters
- * (data/warsh-boundaries.json) exactly, otherwise this script fails.
+ * The Warsh quarters derived this way have to be the published ones (data/warsh-boundaries.json),
+ * otherwise this script fails.
  *
- * Usage: jiti examples/data-check/derive-douri-boundaries.ts [--check]
+ * Usage: jiti examples/data-check/derive-eighths.ts [--check]
  */
 
 import { readFileSync, writeFileSync } from "node:fs"
@@ -33,6 +35,9 @@ const dataDir = fileURLToPath(new URL("data/", import.meta.url))
 const readData = (file: string): unknown => JSON.parse(readFileSync(join(dataDir, file), "utf8"))
 
 interface Boundaries {
+  source: string
+  description: string
+  HizbEighthList: number[]
   HizbQuarterList: number[]
   JuzList: number[]
 }
@@ -44,9 +49,9 @@ interface Step {
 
 /**
  * @param juzStarts - First ayah id of each of the 30 juz
- * @returns The quarter list, with the leading 0 and closing sentinel
+ * @returns The eighth list, with the leading 0 and closing sentinel
  */
-function deriveQuarters(riwaya: RiwayaName, text: KFQCAyah[], juzStarts: readonly number[]): number[] {
+function deriveEighths(riwaya: RiwayaName, text: KFQCAyah[], juzStarts: readonly number[]): number[] {
   const { SurahList, HizbQuarterList: hafsQuarters } = {
     HizbQuarterList: mapBoundaries(getListsOfRiwaya("Hafs").HizbQuarterList, "Hafs", riwaya),
     SurahList: getListsOfRiwaya(riwaya).SurahList
@@ -61,7 +66,7 @@ function deriveQuarters(riwaya: RiwayaName, text: KFQCAyah[], juzStarts: readonl
     lettersBefore.push((lettersBefore.at(-1) ?? 0) + (aya_text.normalize("NFD").match(/\p{L}/gu)?.length ?? 0))
   }
 
-  const quarters = [0]
+  const allEighths = [0]
   for (const [juz, start] of juzStarts.entries()) {
     const end = juzStarts[juz + 1] ?? sentinel
     const inside = [...new Set([...marks, ...surahStarts])].filter((id) => id > start && id < end)
@@ -103,9 +108,9 @@ function deriveQuarters(riwaya: RiwayaName, text: KFQCAyah[], juzStarts: readonl
       at = step.previous
       eighths.unshift(candidates[at])
     }
-    quarters.push(...eighths.filter((_, n) => n % 2 === 0))
+    allEighths.push(...eighths)
   }
-  return [...quarters, sentinel]
+  return [...allEighths, sentinel]
 }
 
 /** Juz starts according to the `jozz` field of the KFQC data */
@@ -113,14 +118,22 @@ function kfqcJuzStarts(text: KFQCAyah[]): number[] {
   return text.filter((a, i) => a.jozz !== text[i - 1]?.jozz).map((a) => a.id)
 }
 
-function main(): void {
-  const warsh = readData("warsh-boundaries.json") as Boundaries
-  const warshText = readData("warshData_v2-1.json") as KFQCAyah[]
-  const derivedWarsh = deriveQuarters("Warsh", warshText, warsh.JuzList.slice(1, -1))
-  if (derivedWarsh.join() !== warsh.HizbQuarterList.join()) {
+/** Quarters are the odd eighths */
+function quartersOf(eighths: readonly number[]): number[] {
+  return [0, ...eighths.slice(1, -1).filter((_, i) => i % 2 === 0), eighths[eighths.length - 1]]
+}
+
+function deriveWarsh(): Boundaries {
+  const published = readData("warsh-boundaries.json") as Boundaries
+  const text = readData("warshData_v2-1.json") as KFQCAyah[]
+  const HizbEighthList = deriveEighths("Warsh", text, published.JuzList.slice(1, -1))
+  if (quartersOf(HizbEighthList).join() !== published.HizbQuarterList.join()) {
     throw new Error("The procedure does not reproduce the published Warsh quarters")
   }
+  return { ...published, HizbEighthList }
+}
 
+function deriveDouri(): Boundaries {
   const text = readData("DouriData_v2-0.json") as KFQCAyah[]
   const idOf = (surah: number, ayah: number) => text.findIndex((a) => a.sura_no === surah && a.aya_no === ayah) + 1
   const juzStarts = kfqcJuzStarts(text)
@@ -129,30 +142,32 @@ function main(): void {
   juzStarts[10] = idOf(9, 95)
   juzStarts[25] = idOf(46, 1)
 
-  const HizbQuarterList = deriveQuarters("Douri", text, juzStarts)
+  const HizbEighthList = deriveEighths("Douri", text, juzStarts)
   const sousiText = readData("SousiData_v2-0.json") as KFQCAyah[]
-  if (deriveQuarters("Sousi", sousiText, juzStarts).join() !== HizbQuarterList.join()) {
-    throw new Error("Douri and Sousi give different quarters")
+  if (deriveEighths("Sousi", sousiText, juzStarts).join() !== HizbEighthList.join()) {
+    throw new Error("Douri and Sousi give different eighths")
   }
 
-  const result = {
+  return {
     source: "KFQC Douri v2.0 and Sousi v2.0 text (DouriData_v2-0.json, SousiData_v2-0.json)",
-    description:
-      "Derived from the ۞ marks by derive-douri-boundaries.ts. Ayahs belong to the division where their text starts; arrays include leading 0 and closing 6218 sentinels.",
-    HizbQuarterList,
+    description: "Derived from the ۞ marks by derive-eighths.ts. Arrays include leading 0 and closing 6218 sentinels.",
+    HizbEighthList,
+    HizbQuarterList: quartersOf(HizbEighthList),
     JuzList: [0, ...juzStarts, text.length + 1]
   }
-  const file = join(dataDir, "douri-boundaries.json")
-  if (process.argv.includes("--check")) {
-    const { HizbQuarterList: quarters, JuzList } = readData("douri-boundaries.json") as Boundaries
-    if (quarters.join() !== HizbQuarterList.join() || JuzList.join() !== result.JuzList.join()) {
-      throw new Error("data/douri-boundaries.json is out of date, run derive-douri-boundaries.ts")
-    }
-    console.log("✓ douri-boundaries.json is up to date and the procedure reproduces the Warsh quarters")
-    return
-  }
-  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`)
-  console.log(`Wrote ${file}`)
 }
 
-main()
+const check = process.argv.includes("--check")
+for (const [file, derived] of [
+  ["warsh-boundaries.json", deriveWarsh()],
+  ["douri-boundaries.json", deriveDouri()]
+] as const) {
+  if (!check) {
+    writeFileSync(join(dataDir, file), `${JSON.stringify(derived, null, 2)}\n`)
+    console.log(`Wrote ${file}`)
+  } else if (JSON.stringify(readData(file)) === JSON.stringify(derived)) {
+    console.log(`✓ ${file} is up to date`)
+  } else {
+    throw new Error(`data/${file} is out of date, run derive-eighths.ts`)
+  }
+}

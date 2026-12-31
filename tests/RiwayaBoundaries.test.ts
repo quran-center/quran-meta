@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest"
 import douriBoundaries from "../examples/data-check/data/douri-boundaries.json"
+import muhammadi from "../examples/data-check/data/muhammadi-eighths.json"
+import warshBoundaries from "../examples/data-check/data/warsh-boundaries.json"
 import { convertAyah } from "../src/convert/convertAyah"
 import { findSurahAyahByAyahId } from "../src/findSurahAyahByAyahId"
 import { getListsOfRiwaya } from "../src/lists"
@@ -8,6 +10,7 @@ import { createBazzi } from "../src/bazzi"
 import { createDouri } from "../src/douri"
 import { createQunbul } from "../src/qunbul"
 import { createSousi } from "../src/sousi"
+import { createWarsh } from "../src/warsh"
 
 const hafs = getListsOfRiwaya("Hafs")
 const others: RiwayaName[] = ["Bazzi", "Douri", "Qalun", "Qunbul", "Shuba", "Sousi", "Warsh"]
@@ -68,5 +71,38 @@ describe.each([
     const quarters = Array.from({ length: 240 }, (_, i) => quran.getPartRange("rubAlHizb", i + 1)[0])
     expect(quarters.map((id) => quran.findSurahAyahByAyahId(id))).toEqual(fromHafs(hafs.HizbQuarterList, riwaya))
     expect(quran.getJuzMeta(17).first).toEqual([21, 1])
+  })
+})
+
+describe("eighths (thumun al-hizb)", () => {
+  test.each([
+    ["Warsh", warshBoundaries],
+    ["Douri", douriBoundaries],
+    ["Sousi", douriBoundaries]
+  ] as const)("%s matches the eighths derived from the KFQC text", (riwaya, boundaries) => {
+    expect(getListsOfRiwaya(riwaya).HizbEighthList).toEqual(boundaries.HizbEighthList)
+  })
+
+  test("Warsh matches the Muhammadi mushaf except at two ۞ of the KFQC text", () => {
+    const quran = createWarsh()
+    const starts = getListsOfRiwaya("Warsh")
+      .HizbEighthList.slice(1, -1)
+      .map((id) => quran.formatAyahId(id))
+    const different = starts.flatMap((start, i) => (start === muhammadi.starts[i] ? [] : [[i + 1, start]]))
+    expect(different).toEqual([
+      [28, "2:226"],
+      [140, "7:200"]
+    ])
+  })
+
+  test("an ayah with a ۞ inside it starts the eighth", () => {
+    const warsh = createWarsh()
+    expect(warsh.findThumunAlHizb(2, 83)).toBe(9)
+    expect(warsh.findThumunAlHizb(2, 84)).toBe(10)
+    expect(warsh.getThumunAlHizbMeta(10).first).toEqual([2, 84])
+    expect(warsh.getThumunAlHizbMeta(480).last).toEqual([114, 6])
+
+    const douri = createDouri()
+    expect(douri.findThumunAlHizb(18, 22)).toBe(douri.findThumunAlHizb(18, 21) + 1)
   })
 })

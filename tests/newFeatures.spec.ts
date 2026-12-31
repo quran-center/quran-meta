@@ -127,6 +127,14 @@ describe(customizeRiwaya, () => {
     )
   })
 
+  it("rejects quarters that do not add up to whole hizbs", () => {
+    expect(() => customizeRiwaya(HafsLists, { HizbQuarterList: [0, 1, 100, 200, 6237] })).toThrow(
+      "HizbQuarterList has 3 entries, which is not a multiple of 4"
+    )
+    const { meta } = customizeRiwaya(HafsLists, { HizbQuarterList: [0, 1, 100, 200, 300, 6237] })
+    expect(meta.numHizbs).toBe(1)
+  })
+
   it("rejects sajdas that are out of order or out of range", () => {
     for (const SajdaList of [[1000, 500], [0], [6237]]) {
       expect(() => customizeRiwaya(HafsLists, { SajdaList })).toThrow(

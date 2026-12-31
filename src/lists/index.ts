@@ -35,7 +35,7 @@ export function getListsOfRiwaya<R extends keyof Riwayas>(riwaya: R): Riwayas[R]
       return BazziLists as Riwayas[R]
     }
     case "Douri": {
-      return DouriLists as Riwayas[R]
+      return DouriLists
     }
     case "Hafs": {
       return HafsLists as Riwayas[R]
@@ -50,10 +50,10 @@ export function getListsOfRiwaya<R extends keyof Riwayas>(riwaya: R): Riwayas[R]
       return ShubaLists as Riwayas[R]
     }
     case "Sousi": {
-      return SousiLists as Riwayas[R]
+      return SousiLists
     }
     case "Warsh": {
-      return WarshLists as Riwayas[R]
+      return WarshLists
     }
     default: {
       throw new Error(`Unknown riwaya: ${riwaya}`)

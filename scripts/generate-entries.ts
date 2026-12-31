@@ -30,13 +30,13 @@ interface Riwaya {
 
 const riwayas: Riwaya[] = [
   { name: "Bazzi", numAyahs: 6221, qari: "Ibn Kathir", thumun: false },
-  { name: "Douri", numAyahs: 6217, qari: "Abu 'Amr", thumun: false },
+  { name: "Douri", numAyahs: 6217, qari: "Abu 'Amr", thumun: true },
   { name: "Hafs", numAyahs: 6236, qari: "'Asim", thumun: false },
   { name: "Qalun", numAyahs: 6214, qari: "Nafi'", thumun: true },
   { name: "Qunbul", numAyahs: 6221, qari: "Ibn Kathir", thumun: false },
   { name: "Shuba", numAyahs: 6236, qari: "'Asim", thumun: false },
-  { name: "Sousi", numAyahs: 6217, qari: "Abu 'Amr", thumun: false },
-  { name: "Warsh", numAyahs: 6214, qari: "Nafi'", thumun: false }
+  { name: "Sousi", numAyahs: 6217, qari: "Abu 'Amr", thumun: true },
+  { name: "Warsh", numAyahs: 6214, qari: "Nafi'", thumun: true }
 ]
 
 /**

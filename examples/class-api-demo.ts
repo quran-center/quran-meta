@@ -52,7 +52,7 @@ const qalun = createQalun()
 console.log("\n\n=== Qalun Riwaya ===")
 console.log("Created Qalun instance:", qalun.riwayaName)
 
-// Qalun-specific: Thumun al-Hizb (eighth of hizb)
+// Thumun al-Hizb (eighth of hizb): Warsh, Qalun, Douri and Sousi
 try {
   const thumun = qalun.findThumunAlHizb(1, 1)
   console.log("Thumun al-Hizb for Surah 1, Ayah 1:", thumun)
@@ -62,7 +62,7 @@ try {
   console.log("  First ayah ID:", thumunMeta.firstAyahId)
   console.log("  Last ayah ID:", thumunMeta.lastAyahId)
 } catch {
-  console.log("Thumun al-Hizb methods only available in Qalun")
+  console.log("Thumun al-Hizb methods are not available for this riwaya")
 }
 
 // Functional API vs class API

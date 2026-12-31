@@ -105,7 +105,7 @@
     "release:gh": "changelogen gh release",
     "up": "pnpm update -i -L",
     "verify": "jiti examples/data-check/index.ts",
-    "verify:lists": "jiti examples/data-check/derive-douri-boundaries.ts --check && jiti examples/data-check/generate-riwayah-lists.ts all --check"
+    "verify:lists": "jiti examples/data-check/derive-eighths.ts --check && jiti examples/data-check/generate-riwayah-lists.ts all --check"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
