@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## v7.1.2-0
+
+[compare changes](https://github.com/quran-center/quran-meta/compare/v7.1.0...v7.1.2-0)
+
+### 🚀 Enhancements
+
+- Derive Douri and Sousi boundaries from KFQC text ([da3cb3e](https://github.com/quran-center/quran-meta/commit/da3cb3e))
+- Enhance ayahStringSplitter to handle additional characters and improve error handling ([a0914f1](https://github.com/quran-center/quran-meta/commit/a0914f1))
+- Add script to derive Douri and Sousi juz and quarter boundaries from KFQC text ([95cf0e2](https://github.com/quran-center/quran-meta/commit/95cf0e2))
+- Add new page layouts for Indo-Pak 16 lines and Madinah 1421 AH ([bcf6b29](https://github.com/quran-center/quran-meta/commit/bcf6b29))
+- Enhance getAyahMetasForSurah to include ThumunAlHizbId and update tests for riwaya names ([c9006f6](https://github.com/quran-center/quran-meta/commit/c9006f6))
+
+### 🩹 Fixes
+
+- Update README badges for build and test status ([a7b9fd0](https://github.com/quran-center/quran-meta/commit/a7b9fd0))
+
+### ❤️ Contributors
+
+- HG ([@husayt](https://github.com/husayt))
+
 ## v7.1.0
 
 [compare changes](https://github.com/quran-center/quran-meta/compare/v7.0.0...v7.1.0)
