@@ -22,7 +22,9 @@ A lot of care has gone into making the data correct. It is cross-checked against
 - **Riwaya conversion**: find the ayah in Warsh that holds the text of Hafs 2:255, and the other way round.
 - **Iteration**: walk every ayah of a page, juz, ruku or any other part.
 - **Parsing and formatting**: `"2:255"` and `"1:1-7"` to tuples and back.
-- **Your own data**: swap in a different page layout (Indo-Pak, 13/15/16 line mushafs) with `customizeRiwaya`.
+- **Page layouts**: the 13, 15 and 16-line Indo-Pak mushafs and the Madinah mushaf of 1421 AH in `quran-meta/layouts`.
+- **Reading plans**: finish in 30 days, or any number, by page, juz, ruku or any other part.
+- **Your own data**: swap in your own page, juz or ruku divisions with `customizeRiwaya`.
 - **Surah names in 22 languages**: English and Arabic in the main entry, the rest in `quran-meta/i18n`, bundled one language at a time.
 - **Typed to the range**: `Surah` is `1 | 2 | ... | 114`, `Juz` is `1 ... 30`, with type guards and assertion functions.
 - **Zero dependencies**, ESM, works in browsers, Node, Deno and Bun.
@@ -201,25 +203,66 @@ const ayah: unknown = 255
 checkValidSurahAyah(2, ayah) // throws RangeError unless 2:ayah exists; afterwards ayah is AyahNo
 ```
 
-### Custom data and page layouts
+### Reading plans
 
-`customizeRiwaya` starts from a built-in riwaya, replaces some lists and recalculates the counts in `meta`. Use it for a different mushaf page layout or your own juz or ruku divisions:
+```ts
+import { countPartsInRange, createReadingPlan } from "quran-meta/hafs"
+
+const plan = createReadingPlan({ days: 30 }) // by page
+plan[0] // { day: 1, first: [1, 1], last: [2, 134], firstPart: 1, lastPart: 20, pages: 20, firstAyahId: 1, lastAyahId: 141 }
+
+createReadingPlan({ days: 30, unit: "ruku" }) // every day ends with a ruku
+createReadingPlan({ days: 10, from: 2251 }) // catch up: from the next unread ayah, over the days left
+
+countPartsInRange(1, 74, "juz") // 0.5
+```
+
+A day ends at the end of a unit, the one nearest to an equal share of the pages. Thirty days by ruku are therefore 19 to 21 pages each, although some rukus are many times longer than others. There must be at least as many units as days: 60 days by juz throws a `RangeError`.
+
+### Page layouts
+
+The built-in pages are those of the 604-page Madinah mushaf. Others are in `quran-meta/layouts`, all in the Hafs numbering:
+
+| Layout         | Print                          | Pages | Ayahs run on to the next page |
+| -------------- | ------------------------------ | ----- | ----------------------------- |
+| `madinah1421`  | Madinah 1421 AH                | 604   | no                            |
+| `indopak15`    | Indo-Pak 15 lines, Qudratullah | 610   | no                            |
+| `indopak16`    | Indo-Pak 16 lines, Taj Company | 548   | yes                           |
+| `indopak13`    | Indo-Pak 13 lines, Qudratullah | 849   | yes                           |
+| `indopak13Taj` | Indo-Pak 13 lines, Taj Company | 847   | yes                           |
 
 ```ts
 import { QuranRiwaya, customizeRiwaya, getListsOfRiwaya } from "quran-meta"
+import { findPagesOfAyah, getPageAyahs, indopak13, indopak15 } from "quran-meta/layouts"
+
+const quran = QuranRiwaya.create(customizeRiwaya(getListsOfRiwaya("Hafs"), { PageList: indopak15.PageList }))
+quran.meta.numPages // 610
+quran.findPage(114, 1) // 610
+quran.createReadingPlan({ days: 30 }) // in pages of this mushaf
+
+findPagesOfAyah(289, indopak13) // [63, 65], 2:282 is on three pages
+getPageAyahs(64, indopak13) // { range: [289, 289], startsMidAyah: true, endsMidAyah: true }
+```
+
+An ayah counts as on the page it begins on, so `findPage` and `getPageMeta` ignore the rest of an ayah that runs on. `findPagesOfAyah` and `getPageAyahs` include it.
+
+### Custom data
+
+`customizeRiwaya` starts from a built-in riwaya, replaces some lists and recalculates the counts in `meta`. It takes your own page, juz or ruku divisions as well as the layouts above:
+
+```ts
+import { customizeRiwaya, getListsOfRiwaya } from "quran-meta"
 
 // Boundary lists hold the first ayah id of each part: [0, part1, part2, ..., numAyahs + 1]
-const indoPak = customizeRiwaya(getListsOfRiwaya("Hafs"), { PageList: myIndoPakPageList })
-const quran = QuranRiwaya.create(indoPak)
-quran.meta.numPages // the length of your page list
-quran.findPage(2, 255)
+const custom = customizeRiwaya(getListsOfRiwaya("Hafs"), { RukuList: myRukuList })
+custom.meta.numRukus // the length of your ruku list
 ```
 
 The result is checked with `validateRiwayaData`, which you can also call yourself; it reports lists that are out of order, do not start at ayah 1 or do not end after the last ayah.
 
 ## API reference
 
-The full reference is at **[quran-center.github.io/quran-meta/docs](https://quran-center.github.io/quran-meta/docs/)**, grouped by topic: class API, surah and ayah, navigation, juz, page, hizb, manzil and ruku, ranges and iteration, parsing and formatting, validation, riwaya conversion, riwaya data and surah names.
+The full reference is at **[quran-center.github.io/quran-meta/docs](https://quran-center.github.io/quran-meta/docs/)**, grouped by topic: class API, surah and ayah, navigation, juz, page, page layouts, hizb, manzil and ruku, ranges and iteration, parsing and formatting, validation, riwaya conversion, riwaya data and surah names.
 
 ## Upgrading from v6
 
@@ -243,7 +286,7 @@ The full reference is at **[quran-center.github.io/quran-meta/docs](https://qura
 - **Rub' al-hizb (maqra)**: a quarter of a hizb, 240 in total, marked in most mushafs with **۞**. [More](https://en.wikipedia.org/wiki/Rub_el_Hizb)
 - **Thumun al-hizb**: an eighth of a hizb, 480 in total, used in North African mushafs. Available here for Warsh, Qalun, Douri and Sousi.
 - **Manzil**: one of 7 portions for reading the Quran in a week. [More](https://en.wikipedia.org/wiki/Manzil)
-- **Page**: a page of the mushaf. The built-in data follows the 604-page Madinah mushaf for each riwaya.
+- **Page**: a page of the mushaf. The built-in data follows the 604-page Madinah mushaf for each riwaya. [Other layouts](#page-layouts) are available.
 - **Sajdah**: an ayah of prostration. Hafs has 15.
 - **Ruku**: a thematic section of a surah, marked with **ع**. Hafs has 556.
 - **Qira'at and riwayat**: the ten recognised readings are each named after a qari, and each is transmitted through riwayat (narrations). Hafs from 'Asim is the most widely used; Warsh and Qalun from Nafi' are common in North and West Africa. The differences are mostly pronunciation and a few word forms, but they also change how ayahs are counted. [More](https://en.wikipedia.org/wiki/Qira%27at)
@@ -267,6 +310,8 @@ The lists are generated from one source and checked against the others; where th
 - `muhammadi-eighths.json`: eighths of the Moroccan Muhammadi mushaf (Warsh), from [nuralhifz-data](https://github.com/smartmaker-devs/nuralhifz-data) (CC BY 4.0)
 
 KFQC publishes no data for Bazzi and Qunbul, so their lists are checked against each other (both are from Ibn Kathir and must match). The licence terms of each source are in [DATA_LICENSES.md](DATA_LICENSES.md).
+
+The page layouts come from the [Quranic Universal Library](https://qul.tarteel.ai/resources/mushaf-layout) (`data/qul/*.json`) and are generated by `examples/data-check/generate-page-layouts.ts`. Its Madinah 1405 AH layout has exactly the pages of the built-in Hafs list. The Madinah 1421 AH, 15-line and 16-line layouts match the Quran.com API on every page (`--api`). For the two 13-line layouts no second source was found, so they are not cross-checked.
 
 Surah names in Bengali, Chinese, Dutch, Indonesian, Italian, Malay, Malayalam, Spanish, Swedish and Urdu come from the [Quran.com API](https://api.quran.com/api/v4/chapters?language=it) and are generated by `examples/data-check/generate-surah-names.ts`, which also compares them with the API when run with `--check`. Quran.com has no transliterations in these languages, so their first element is the Latin transliteration.
 
@@ -307,6 +352,7 @@ Riwaya entry points (`src/hafs.ts`, ...) are generated by `scripts/generate-entr
 - [AlQuran Cloud](https://alquran.cloud/api)
 - [KFQC data](https://qurancomplex.gov.sa/en/techquran/dev/)
 - [Quranpedia](https://quranpedia.net)
+- [Quranic Universal Library](https://qul.tarteel.ai): source of the page layouts
 
 ## License
 

@@ -17,10 +17,11 @@ const dist = join(dirname(fileURLToPath(import.meta.url)), "../dist")
  * above the current sizes. Raise them deliberately, not by accident.
  */
 const budgets: Record<string, number> = {
-  "index.js": 55,
-  "hafs.js": 25,
-  "warsh.js": 25,
-  "qalun.js": 29,
+  "index.js": 57,
+  "hafs.js": 28,
+  "warsh.js": 29,
+  "qalun.js": 31,
+  "layouts/index.js": 13,
   "i18n/index.js": 42,
   "i18n/async.js": 1.2,
   "quran-meta.iife.js": 28,

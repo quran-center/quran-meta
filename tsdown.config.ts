@@ -8,6 +8,7 @@ export default defineConfig([
     // importing two riwayas does not ship the functional API twice.
     entry: {
       index: "src/index.ts",
+      "layouts/index": "src/layouts/index.ts",
       "i18n/index": "src/i18n/index.ts",
       "i18n/async": "src/i18n/async.ts",
       ...Object.fromEntries(riwayas.map((r) => [r, `src/${r}.ts`]))

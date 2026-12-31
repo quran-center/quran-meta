@@ -33,11 +33,13 @@ export type {
   ManzilMeta,
   NumericRange,
   JuzAndShift,
+  ReadingPlanDay,
+  ReadingPlanOptions,
   ThumunAlHizb,
   ThumunAlHizbMeta,
   ThumunAlHizbId
 } from "./types"
-export { maxAyahsInSurah, numRubsInJuz, numSurahs } from "./types"
+export { maxAyahsInSurah, maxPages, numRubsInJuz, numSurahs } from "./types"
 export type { ArrayOfSameLength, FixedArray, GrowToSize, LessThan } from "./ts-utils"
 export { partNames } from "./lists/types"
 export type {
@@ -146,6 +148,8 @@ export { getListsOfRiwaya, getListOfRiwaya } from "./lists"
 export { customizeRiwaya, validateRiwayaData } from "./customizeRiwaya"
 export { convertAyah, convertAyahSpan } from "./convert/convertAyah"
 export { ayahsInJuz, ayahsInPage, ayahsInPart, getPartRange } from "./ayahsInPart"
+export { countPartsInRange } from "./countPartsInRange"
+export { createReadingPlan } from "./createReadingPlan"
 export { formatAyahId, formatSurahAyah } from "./formatSurahAyah"
 export { ayahStringSplitter, string2NumberSplitter, string2NumberSplitterStrict } from "./ayahStringSplitter"
 export { surahStringParser } from "./surahStringParser"

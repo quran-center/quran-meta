@@ -71,6 +71,10 @@
       "types": "./dist/sousi.d.ts",
       "default": "./dist/sousi.js"
     },
+    "./layouts": {
+      "types": "./dist/layouts/index.d.ts",
+      "default": "./dist/layouts/index.js"
+    },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "default": "./dist/i18n/index.js"
@@ -105,7 +109,7 @@
     "release:gh": "changelogen gh release",
     "up": "pnpm update -i -L",
     "verify": "jiti examples/data-check/index.ts",
-    "verify:lists": "jiti examples/data-check/derive-eighths.ts --check && jiti examples/data-check/generate-riwayah-lists.ts all --check"
+    "verify:lists": "jiti examples/data-check/derive-eighths.ts --check && jiti examples/data-check/generate-riwayah-lists.ts all --check && jiti examples/data-check/generate-page-layouts.ts --check"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

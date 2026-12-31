@@ -40,7 +40,9 @@ export function getPartRange(type: PartType, num: number, data: RiwayaData): Aya
     throw new RangeError(`${type} must be between 1 and ${count}`)
   }
 
-  return [start(list[num]), start(list[num + 1]) - 1]
+  const last = start(list[num + 1]) - 1
+  // A page on which no ayah begins has the one that fills it
+  return [Math.min(start(list[num]), last), last]
 }
 
 /**

@@ -38,6 +38,8 @@ import type {
   PageMeta,
   QuranMeta,
   RangeMode,
+  ReadingPlanDay,
+  ReadingPlanOptions,
   RubAlHizb,
   RubAlHizbId,
   RubAlHizbMeta,
@@ -65,6 +67,8 @@ import {
   ayahsInJuz as _ayahsInJuz
 } from "./ayahsInPart"
 import { ayahStringSplitter as _ayahStringSplitter } from "./ayahStringSplitter"
+import { countPartsInRange as _countPartsInRange } from "./countPartsInRange"
+import { createReadingPlan as _createReadingPlan } from "./createReadingPlan"
 import { findAyahIdBySurah as _findAyahIdBySurah } from "./findAyahIdBySurah"
 import { findJuz as _findJuz } from "./findJuz"
 import {
@@ -483,6 +487,16 @@ export function ayahsInPage(page: Page): Generator<SurahAyah, void, undefined> {
 /** Iterates over every `[surah, ayah]` in a juz */
 export function ayahsInJuz(juz: Juz): Generator<SurahAyah, void, undefined> {
   return _ayahsInJuz(juz, QalunLists)
+}
+
+/** Counts how many pages, juzs, rukus or other parts a range of ayahs covers, with fractions */
+export function countPartsInRange(from: AyahId, to: AyahId, type: PartType): number {
+  return _countPartsInRange(from, to, type, QalunLists)
+}
+
+/** Splits the Quran, or a range of it, into daily portions of about the same length */
+export function createReadingPlan(options: ReadingPlanOptions): ReadingPlanDay[] {
+  return _createReadingPlan(options, QalunLists)
 }
 
 /** Returns the juz number if the ayah id starts a juz, a negative number otherwise */

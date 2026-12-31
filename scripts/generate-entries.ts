@@ -398,6 +398,18 @@ const groups: [string, Fn[]][] = [
         { from: "ayahsInPart" }
       ),
       fn(
+        "countPartsInRange",
+        "from: AyahId, to: AyahId, type: PartType",
+        "number",
+        "Counts how many pages, juzs, rukus or other parts a range of ayahs covers, with fractions"
+      ),
+      fn(
+        "createReadingPlan",
+        "options: ReadingPlanOptions",
+        "ReadingPlanDay[]",
+        "Splits the Quran, or a range of it, into daily portions of about the same length"
+      ),
+      fn(
         "isAyahJuzFirst",
         ID,
         "number",
@@ -449,6 +461,8 @@ const typeImports = [
   "PageMeta",
   "QuranMeta",
   "RangeMode",
+  "ReadingPlanDay",
+  "ReadingPlanOptions",
   "RubAlHizb",
   "RubAlHizbId",
   "RubAlHizbMeta",

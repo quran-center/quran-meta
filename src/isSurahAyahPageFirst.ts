@@ -1,7 +1,7 @@
 import { findAyahIdBySurah } from "./findAyahIdBySurah"
 import type { RiwayaData } from "./lists/types"
 import type { AyahId, AyahNo, Surah } from "./types"
-import { binarySearch } from "./utils"
+import { lastIndexOf } from "./utils"
 import { checkValidSurah } from "./validation"
 
 /**
@@ -18,6 +18,6 @@ export function isSurahAyahPageFirst(surah: Surah, ayah: AyahNo, data: RiwayaDat
   const { PageList, meta } = data
   checkValidSurah(surah, meta)
   const ayahId: AyahId = findAyahIdBySurah(surah, ayah, data)
-  return binarySearch(PageList, ayahId)
+  return lastIndexOf(PageList, ayahId)
   // Return PageList.findIndex((x: AyahId) => x == ayahId)
 }

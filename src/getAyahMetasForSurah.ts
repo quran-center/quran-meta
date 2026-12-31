@@ -35,11 +35,11 @@ export function getAyahMetasForSurah(surahNumber: Surah, data: RiwayaData): Ayah
     meta.isStartOfSurah = false
     meta.isEndOfSurah = endAyahId === ayahId
 
-    if (PageList[meta.page + 1] === ayahId) {
+    meta.isStartOfPage = false
+    // More than one step where no ayah begins on a page
+    while (PageList[meta.page + 1] === ayahId) {
       meta.page += 1
       meta.isStartOfPage = true
-    } else {
-      meta.isStartOfPage = false
     }
     meta.isEndOfPage = PageList[meta.page + 1] === ayahId + 1
 

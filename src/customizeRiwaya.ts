@@ -41,7 +41,13 @@ export function validateRiwayaData(data: RiwayaData): string[] {
     }
   }
 
-  const checkBoundaries = (name: string, list: readonly AyahId[] | undefined, count: number) => {
+  const checkBoundaries = (
+    name: string,
+    list: readonly AyahId[] | undefined,
+    count: number,
+    /** A page on which no ayah begins has the value of the page after it */
+    repeats = false
+  ) => {
     if (!list) {
       if (count > 0) {
         problems.push(`${name} is missing but meta expects ${count} entries`)
@@ -58,7 +64,7 @@ export function validateRiwayaData(data: RiwayaData): string[] {
       problems.push(`${name} must end with numAyahs + 1 (${sentinel})`)
     }
     for (let i = 2; i < list.length; i++) {
-      if (list[i] <= list[i - 1]) {
+      if (list[i] < list[i - 1] || (list[i] === list[i - 1] && !repeats)) {
         problems.push(`${name} is not ascending at index ${i}`)
         break
       }
@@ -67,7 +73,7 @@ export function validateRiwayaData(data: RiwayaData): string[] {
 
   checkBoundaries("JuzList", data.JuzList, meta.numJuzs)
   checkBoundaries("ManzilList", data.ManzilList, meta.numManzils)
-  checkBoundaries("PageList", data.PageList, meta.numPages)
+  checkBoundaries("PageList", data.PageList, meta.numPages, true)
   checkBoundaries("HizbQuarterList", data.HizbQuarterList, meta.numRubAlHizbs)
   if (data.HizbQuarterList.length >= 2 && (data.HizbQuarterList.length - 2) % 4 !== 0) {
     problems.push(`HizbQuarterList has ${data.HizbQuarterList.length - 2} entries, which is not a multiple of 4`)
@@ -87,13 +93,14 @@ export function validateRiwayaData(data: RiwayaData): string[] {
 
 /**
  * Creates riwaya data that reuses a built-in riwaya but replaces some of its lists,
- * for example a different mushaf page layout (15-line Indo-Pak, Madinah 1405, ...).
+ * for example one of the mushaf page layouts in `quran-meta/layouts`, or your own.
  *
  * The counts in `meta` (numPages, numJuzs, ...) are recalculated from the new lists
  * and the result is checked with {@link validateRiwayaData}.
  *
  * Boundary lists use the same layout as the built-in ones:
- * `[0, firstAyahIdOfPart1, firstAyahIdOfPart2, ..., numAyahs + 1]`.
+ * `[0, firstAyahIdOfPart1, firstAyahIdOfPart2, ..., numAyahs + 1]`. For `PageList` that is
+ * the first ayah to begin on the page; a page on which none begins repeats the next value.
  *
  * @param base - Built-in riwaya data to start from, e.g. `HafsLists`
  * @param overrides - Lists to replace
@@ -103,10 +110,11 @@ export function validateRiwayaData(data: RiwayaData): string[] {
  * @example
  * ```ts
  * import { QuranRiwaya, customizeRiwaya, getListsOfRiwaya } from "quran-meta"
+ * import { indopak15 } from "quran-meta/layouts"
  *
- * const indoPak = customizeRiwaya(getListsOfRiwaya("Hafs"), { PageList: myIndoPakPageList })
+ * const indoPak = customizeRiwaya(getListsOfRiwaya("Hafs"), { PageList: indopak15.PageList })
  * const quran = QuranRiwaya.create(indoPak)
- * quran.meta.numPages // length of your page list
+ * quran.meta.numPages // 610
  * quran.findPage(2, 255)
  * ```
  *

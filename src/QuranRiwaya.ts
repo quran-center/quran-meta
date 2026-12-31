@@ -14,6 +14,8 @@ import type {
   PageMeta,
   QuranMeta,
   RangeMode,
+  ReadingPlanDay,
+  ReadingPlanOptions,
   RubAlHizb,
   RubAlHizbId,
   RubAlHizbMeta,
@@ -31,6 +33,8 @@ import type {
   ThumunAlHizbMeta
 } from "./types"
 import { ayahStringSplitter, string2NumberSplitter } from "./ayahStringSplitter"
+import { countPartsInRange } from "./countPartsInRange"
+import { createReadingPlan } from "./createReadingPlan"
 import { findAyahIdBySurah } from "./findAyahIdBySurah"
 import { findJuz } from "./findJuz"
 import { findJuzMetaBySurah } from "./findJuzMetaBySurah"
@@ -274,6 +278,20 @@ export class QuranRiwaya<R extends RiwayaName = "Hafs"> {
    */
   ayahsInJuz(juz: Juz): Generator<SurahAyah, void, undefined> {
     return ayahsInJuz(juz, this.#data)
+  }
+
+  /**
+   * Counts how many pages, juzs, rukus or other parts a range of ayahs covers, with fractions
+   */
+  countPartsInRange(from: AyahId, to: AyahId, type: PartType): number {
+    return countPartsInRange(from, to, type, this.#data)
+  }
+
+  /**
+   * Splits the Quran, or a range of it, into daily portions of about the same length
+   */
+  createReadingPlan(options: ReadingPlanOptions): ReadingPlanDay[] {
+    return createReadingPlan(options, this.#data)
   }
 
   // ==================== Juz Methods ====================

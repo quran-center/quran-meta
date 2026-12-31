@@ -1,11 +1,12 @@
 import { findAyahIdBySurah } from "./findAyahIdBySurah"
 import type { RiwayaData } from "./lists/types"
 import type { AyahId, AyahNo, Page, Surah } from "./types"
-import { binarySearch } from "./utils"
+import { findPartIndex } from "./utils"
 import { checkValidSurah } from "./validation"
 
 /**
- * Finds the page number for the given Surah and Ayah number.
+ * Finds the page number for the given Surah and Ayah number. An ayah that runs on to the
+ * next page, as in some Indo-Pak layouts, is on the page it begins on.
  *
  * @param surah - The Surah to find the page for.
  * @param ayah - The Ayah number to find the page for.
@@ -17,9 +18,5 @@ import { checkValidSurah } from "./validation"
 export function findPage(surah: Surah, ayah: AyahNo, data: RiwayaData): Page {
   checkValidSurah(surah, data.meta)
   const ayahId: AyahId = findAyahIdBySurah(surah, ayah, data)
-  const { PageList } = data
-  // Return PageList.findIndex(x => x > ayahId) - 1 as Page
-  const jj = binarySearch(PageList, ayahId)
-  const page = jj < 0 ? -jj - 2 : jj
-  return page as Page
+  return findPartIndex(data.PageList, ayahId) as Page
 }

@@ -1,5 +1,5 @@
 import type { FixedArray, LessThan } from "./ts-utils"
-import type { RiwayaName } from "./lists/types"
+import type { PartType, RiwayaName } from "./lists/types"
 
 /**
  * The maximum number of ayahs (verses) that can exist in any surah (chapter) of the Quran.
@@ -18,6 +18,12 @@ export const numSurahs = 114
  * This is constant across all riwayas.
  */
 export const numRubsInJuz = 8
+
+/**
+ * Pages of the longest built-in mushaf layout, the 13-line Indo-Pak print of `quran-meta/layouts`.
+ * The mushaf of every riwaya entry point has 604: see `meta.numPages`.
+ */
+export const maxPages = 849
 
 /**
  * Default metadata for the Quran (uses Hafs riwaya as default).
@@ -161,9 +167,13 @@ export type AyahId = number // NumericRange<0, meta.numAyahs>
 
 /**
  * Represents a valid page number within the Quran.
- * Uses 1-based indexing where 1 is the first page (typically 604 pages total).
+ * Uses 1-based indexing where 1 is the first page.
+ *
+ * @remarks
+ * The type covers every built-in page layout, up to {@link maxPages}. How many pages the
+ * mushaf in use has (typically 604) is in `meta.numPages`, which is checked at runtime.
  */
-export type Page = NumericRange<1, 604>
+export type Page = NumericRange<1, typeof maxPages>
 
 /**
  * Represents a Manzil number in the Quran.
@@ -297,6 +307,30 @@ export interface JuzAndShift {
   leftAyahId: AyahId
   /** Ayahs between the start of the juz and the start of the surah */
   ayahsBetweenJuzSurah: AyahCountBetweenJuzSurah
+}
+
+/** What to read and in how many days, for `createReadingPlan` */
+export interface ReadingPlanOptions {
+  /** Number of days, at most the number of units in the range */
+  days: number
+  /** Each day ends at the end of one of these (default `"page"`) */
+  unit?: PartType
+  /** First ayah id to read (default 1) */
+  from?: AyahId
+  /** Last ayah id to read (default the last ayah of the Quran) */
+  to?: AyahId
+}
+
+/** One day's portion of a reading plan */
+export interface ReadingPlanDay extends RangeMeta {
+  /** Day of the plan, starting at 1 */
+  day: number
+  /** The unit (page, juz, ruku, ...) the day starts in */
+  firstPart: number
+  /** The unit the day ends in */
+  lastPart: number
+  /** How many mushaf pages the portion is, with fractions */
+  pages: number
 }
 
 export type RangeMode = "juz" | "surah" | "ayah" | "page" | "ruku" | "all"

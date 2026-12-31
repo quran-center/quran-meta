@@ -87,6 +87,8 @@ const samples: Record<string, [args: unknown[], bind: "lists" | "meta"]> = {
   findRangeAroundAyah: [[1000, "page"], "lists"],
   findRangeAroundSurahAyah: [[2, 255, "juz"], "lists"],
   getPartRange: [["ruku", 50], "lists"],
+  countPartsInRange: [[1, 1000, "juz"], "lists"],
+  createReadingPlan: [[{ days: 30, unit: "ruku" }], "lists"],
   isAyahJuzFirst: [[149], "lists"],
   isAyahPageFirst: [[8], "lists"],
   isSurahAyahJuzFirst: [[2, 142], "lists"],

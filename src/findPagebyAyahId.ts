@@ -1,10 +1,11 @@
 import type { RiwayaData } from "./lists/types"
 import type { AyahId, Page } from "./types"
-import { binarySearch } from "./utils"
+import { findPartIndex } from "./utils"
 import { checkValidAyahId } from "./validation"
 
 /**
- * Returns the page number for a given ayah ID in the Quran.
+ * Returns the page number for a given ayah ID in the Quran. An ayah that runs on to the
+ * next page, as in some Indo-Pak layouts, is on the page it begins on.
  *
  * @param ayahId - A numeric identifier representing a verse (ayah) in the Quran
  * @param data - The Lists object for the riwaya.
@@ -20,11 +21,7 @@ import { checkValidAyahId } from "./validation"
  */
 export function findPageByAyahId(ayahId: AyahId, data: RiwayaData): Page {
   checkValidAyahId(ayahId, data.meta)
-  const { PageList } = data
-  // Return PageList.findIndex(x => x > ayahId) - 1 as Page
-  const jj = binarySearch(PageList, ayahId)
-  const page = jj < 0 ? -jj - 2 : jj
-  return page as Page
+  return findPartIndex(data.PageList, ayahId) as Page
 }
 
 /**
