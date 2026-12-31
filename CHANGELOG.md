@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## v7.2.0
 
+[compare changes](https://github.com/quran-center/quran-meta/compare/v7.1.2-0...v7.2.0)
+
+### 🚀 Enhancements
+
+- Add validation checks for ayah and part numbers, enhance CI workflow, and update documentation ([2d188ba](https://github.com/quran-center/quran-meta/commit/2d188ba))
+
+### ❤️ Contributors
+
+- HG ([@husayt](https://github.com/husayt))
+
+## v7.2.0
+
 [compare changes](https://github.com/quran-center/quran-meta/compare/v7.1.0...v7.2.0)
 
 Includes everything from the release candidate 7.1.2-0.
